@@ -2,11 +2,19 @@ import { bffFetch } from "@/lib/api/bff";
 import type { Role } from "@/lib/permissions";
 import type { PageMeta } from "@/components/data/pagination";
 
+export type WorkerProfile = {
+  displayName: string;
+  whatsappNumber: string;
+  referralCode: string;
+  isActive: boolean;
+};
+
 export type StaffMember = {
   id: string;
   email: string;
   username: string;
   roles: Role[];
+  workerProfile: WorkerProfile | null;
   createdAt: string;
 };
 
@@ -17,6 +25,9 @@ export type StaffInput = {
   username: string;
   password: string;
   roles: Role[];
+  workerDisplayName?: string;
+  whatsappNumber?: string;
+  referralCode?: string;
 };
 
 export type StaffQuery = {
@@ -33,6 +44,10 @@ export function listStaff({ page = 1, search, role }: StaffQuery = {}): Promise<
   return bffFetch<StaffPage>(`admin/staff?${params}`);
 }
 
+export function listWorkers(): Promise<StaffMember[]> {
+  return bffFetch<StaffMember[]>("admin/staff/workers");
+}
+
 export function createStaff(input: StaffInput): Promise<StaffMember> {
   return bffFetch<StaffMember>("admin/staff", {
     method: "POST",
@@ -47,10 +62,16 @@ export function replaceRoles(id: string, roles: Role[]): Promise<StaffMember> {
   });
 }
 
-/**
- * Strips every role and revokes every session. The account itself survives — the
- * person can still sign in to the public site, they just have no staff access.
- */
+export function updateWorkerProfile(
+  id: string,
+  profile: { displayName: string; whatsappNumber: string; referralCode: string; isActive?: boolean },
+): Promise<StaffMember> {
+  return bffFetch<StaffMember>(`admin/staff/${id}/worker-profile`, {
+    method: "PATCH",
+    body: JSON.stringify(profile),
+  });
+}
+
 export function revokeStaffAccess(id: string): Promise<void> {
   return bffFetch<void>(`admin/staff/${id}`, { method: "DELETE" });
 }

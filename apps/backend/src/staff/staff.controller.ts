@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { StaffService } from './staff.service';
-import { CreateStaffDto } from './dto/create-staff.dto';
+import { CreateStaffDto, UpdateWorkerProfileDto } from './dto/create-staff.dto';
 import { UpdateStaffRolesDto } from './dto/update-staff-roles.dto';
 import { ListStaffQueryDto } from './dto/list-staff-query.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -30,7 +30,7 @@ export class StaffController {
 
   @Post()
   @RequirePermissions(Permission.STAFF_WRITE)
-  @ApiOperation({ summary: 'Create an internal staff member' })
+  @ApiOperation({ summary: 'Create an internal staff or worker account' })
   create(
     @Body() dto: CreateStaffDto,
     @Request() req: { user: AuthenticatedUser },
@@ -45,6 +45,13 @@ export class StaffController {
   })
   list(@Query() query: ListStaffQueryDto) {
     return this.staffService.list(query);
+  }
+
+  @Get('workers')
+  @RequirePermissions(Permission.LEADS_READ)
+  @ApiOperation({ summary: 'List workers with WhatsApp & referral profiles' })
+  listWorkers() {
+    return this.staffService.listWorkers();
   }
 
   @Get(':id')
@@ -63,6 +70,17 @@ export class StaffController {
     @Request() req: { user: AuthenticatedUser },
   ) {
     return this.staffService.replaceRoles(id, dto.roles, req.user.id);
+  }
+
+  @Patch(':id/worker-profile')
+  @RequirePermissions(Permission.STAFF_WRITE)
+  @ApiOperation({ summary: 'Configure WhatsApp & referral profile for a worker' })
+  updateWorkerProfile(
+    @Param('id') id: string,
+    @Body() dto: UpdateWorkerProfileDto,
+    @Request() req: { user: AuthenticatedUser },
+  ) {
+    return this.staffService.updateWorkerProfile(id, dto, req.user.id);
   }
 
   @Delete(':id')

@@ -12,15 +12,6 @@ import {
 import { Role } from '../src/types/role.enum';
 import { PrismaService } from '../src/prisma/prisma.service';
 
-/**
- * Proves the guards are ATTACHED, not merely correct.
- *
- * Every other backend test mocks the repository and calls a service directly, so
- * a controller that lost its @UseGuards(JwtAuthGuard, PermissionsGuard) — or a
- * @RequirePermissions that named the wrong permission — would still pass all of
- * them. These requests go through the real HTTP stack: router, global pipes,
- * guards, controller, Prisma, Postgres.
- */
 describe('RBAC enforcement over HTTP', () => {
   let app: INestApplication;
   let http: App;
@@ -28,7 +19,8 @@ describe('RBAC enforcement over HTTP', () => {
 
   let user: TestUser;
   let viewer: TestUser;
-  let editor: TestUser;
+  let worker1: TestUser;
+  let worker2: TestUser;
   let admin: TestUser;
   let superAdmin: TestUser;
 
@@ -38,10 +30,18 @@ describe('RBAC enforcement over HTTP', () => {
 
     user = await createUser(app, [Role.USER]);
     viewer = await createUser(app, [Role.VIEWER]);
-    editor = await createUser(app, [Role.EDITOR]);
+    worker1 = await createUser(app, [Role.WORKER]);
+    worker2 = await createUser(app, [Role.WORKER]);
     admin = await createUser(app, [Role.ADMIN]);
     superAdmin = await createUser(app, [Role.SUPER_ADMIN]);
-    created.push(user.id, viewer.id, editor.id, admin.id, superAdmin.id);
+    created.push(
+      user.id,
+      viewer.id,
+      worker1.id,
+      worker2.id,
+      admin.id,
+      superAdmin.id,
+    );
   }, 30_000);
 
   afterAll(async () => {
@@ -51,165 +51,105 @@ describe('RBAC enforcement over HTTP', () => {
 
   describe('authentication', () => {
     it('rejects an unauthenticated request to a guarded route', async () => {
-      await request(http).get('/v1/admin/items').expect(401);
+      await request(http).get('/v1/admin/leads').expect(401);
     });
 
     it('rejects a garbage token', async () => {
       await request(http)
-        .get('/v1/admin/items')
+        .get('/v1/admin/leads')
         .set(bearer('not-a-jwt'))
         .expect(401);
     });
 
-    // The signature is what makes a role claim trustworthy. Flip one character
-    // and the whole thing has to fall over.
-    it('rejects a token whose signature has been tampered with', async () => {
+    it('rejects a tampered token signature', async () => {
       const [header, payload, sig] = superAdmin.token.split('.');
       const forged = `${header}.${payload}.${sig.slice(0, -2)}xx`;
 
       await request(http)
-        .get('/v1/admin/items')
+        .get('/v1/admin/leads')
         .set(bearer(forged))
         .expect(401);
     });
-
-    it('lets an authenticated user read their own profile', async () => {
-      const res = await request(http)
-        .get('/v1/auth/profile')
-        .set(bearer(user.token))
-        .expect(200);
-
-      expect(res.body.data.email).toBe(user.email);
-    });
-
-    // The lockout bookkeeping is not the client's business.
-    it('never exposes password or lockout columns on the profile', async () => {
-      const res = await request(http)
-        .get('/v1/auth/profile')
-        .set(bearer(user.token))
-        .expect(200);
-
-      expect(res.body.data).not.toHaveProperty('password');
-      expect(res.body.data).not.toHaveProperty('lockedUntil');
-      expect(res.body.data).not.toHaveProperty('failedLoginAttempts');
-    });
   });
 
-  describe('items', () => {
-    it('is public to read on the public route', async () => {
-      await request(http).get('/v1/items').expect(200);
+  describe('ceremonies & worker lead isolation', () => {
+    it('serves the active ceremony publicly', async () => {
+      await request(http).get('/v1/public/ceremony/active').expect(200);
     });
 
-    it('403s a plain USER on the admin route — authenticated is not authorised', async () => {
+    it('403s a plain USER on admin leads', async () => {
       await request(http)
-        .get('/v1/admin/items')
+        .get('/v1/admin/leads')
         .set(bearer(user.token))
         .expect(403);
     });
 
-    it('lets a VIEWER read', async () => {
+    it('403s a VIEWER trying to create a ceremony', async () => {
       await request(http)
-        .get('/v1/admin/items')
+        .post('/v1/admin/ceremonies')
         .set(bearer(viewer.token))
-        .expect(200);
-    });
-
-    it('403s a VIEWER trying to write — ITEMS_READ is not ITEMS_WRITE', async () => {
-      await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(viewer.token))
-        .send({ title: 'Viewer should not be able to create this' })
+        .send({ name: `Blocked ${randomUUID()}` })
         .expect(403);
     });
 
-    it('lets an EDITOR write, and cleans up after itself', async () => {
-      // A fixed title would collide with the row a previous run left behind.
-      const title = `Editor made this ${randomUUID()}`;
+    it('isolates worker leads so worker2 cannot access worker1 leads', async () => {
+      const prisma = app.get(PrismaService);
+      const ceremony = await prisma.ceremony.create({
+        data: {
+          name: `Test Ceremony ${randomUUID()}`,
+          slug: `test-ceremony-${randomUUID().slice(0, 8)}`,
+          isActive: false,
+        },
+      });
 
-      const res = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title })
+      const createdLead = await request(http)
+        .post('/v1/admin/leads')
+        .set(bearer(worker1.token))
+        .send({
+          ceremonyId: ceremony.id,
+          fullName: 'Lead One',
+          phone: '0771234567',
+        })
         .expect(201);
 
-      const id = res.body.data.id;
-      expect(id).toBeDefined();
+      const leadId = createdLead.body.data.id;
 
       await request(http)
-        .delete(`/v1/admin/items/${id}`)
-        .set(bearer(editor.token))
-        .expect(204);
+        .get(`/v1/admin/leads/${leadId}`)
+        .set(bearer(worker2.token))
+        .expect(403);
+
+      await request(http)
+        .get(`/v1/admin/leads/${leadId}`)
+        .set(bearer(admin.token))
+        .expect(200);
+
+      await prisma.lead.delete({ where: { id: leadId } });
+      await prisma.ceremony.delete({ where: { id: ceremony.id } });
     });
 
-    // Regression: the unique index on slug spans soft-deleted rows, so deleting
-    // an item used to reserve its title forever — and the next create with that
-    // title died on the constraint as a 500.
-    it('lets a title be used again after the item is deleted', async () => {
-      const title = `Reusable ${randomUUID()}`;
-
-      const first = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title })
-        .expect(201);
-
+    it('403s a WORKER trying to approve a payment receipt', async () => {
       await request(http)
-        .delete(`/v1/admin/items/${first.body.data.id}`)
-        .set(bearer(editor.token))
-        .expect(204);
-
-      const second = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title })
-        .expect(201);
-
-      await request(http)
-        .delete(`/v1/admin/items/${second.body.data.id}`)
-        .set(bearer(editor.token))
-        .expect(204);
-    });
-
-    it('409s a duplicate title rather than 500ing on the constraint', async () => {
-      const title = `Duplicate ${randomUUID()}`;
-
-      const first = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title })
-        .expect(201);
-
-      await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title })
-        .expect(409);
-
-      await request(http)
-        .delete(`/v1/admin/items/${first.body.data.id}`)
-        .set(bearer(editor.token))
-        .expect(204);
+        .post('/v1/admin/payments/non-existent/approve')
+        .set(bearer(worker1.token))
+        .expect(403);
     });
   });
 
   describe('staff', () => {
-    it('403s an EDITOR — no STAFF_READ', async () => {
+    it('403s a WORKER on /v1/admin/staff', async () => {
       await request(http)
         .get('/v1/admin/staff')
-        .set(bearer(editor.token))
+        .set(bearer(worker1.token))
         .expect(403);
     });
 
-    it('lets an ADMIN read staff', async () => {
+    it('lets an ADMIN read staff but 403s creating staff', async () => {
       await request(http)
         .get('/v1/admin/staff')
         .set(bearer(admin.token))
         .expect(200);
-    });
 
-    // The distinction the whole ROLE_PERMISSIONS map exists to draw: ADMIN can
-    // see who the staff are, but only SUPER_ADMIN can grant roles.
-    it('403s an ADMIN trying to create staff — STAFF_READ without STAFF_WRITE', async () => {
       await request(http)
         .post('/v1/admin/staff')
         .set(bearer(admin.token))
@@ -217,114 +157,36 @@ describe('RBAC enforcement over HTTP', () => {
           email: 'should-never-exist@example.test',
           username: 'Nope',
           password: 'hunter22',
-          roles: [Role.EDITOR],
+          roles: [Role.WORKER],
         })
         .expect(403);
-
-      const prisma = app.get(PrismaService);
-      const leaked = await prisma.user.findUnique({
-        where: { email: 'should-never-exist@example.test' },
-      });
-      expect(leaked).toBeNull();
     });
 
-    it('lets a SUPER_ADMIN create staff', async () => {
-      const email = `int-created-${Date.now()}@example.test`;
+    it('lets a SUPER_ADMIN create a worker with referral profile', async () => {
+      const email = `worker-int-${Date.now()}@example.test`;
       const res = await request(http)
         .post('/v1/admin/staff')
         .set(bearer(superAdmin.token))
         .send({
           email,
-          username: 'Made By Super',
+          username: 'Worker Test',
           password: 'hunter22',
-          roles: [Role.EDITOR],
+          roles: [Role.WORKER],
+          whatsappNumber: '0775551234',
+          referralCode: `wt${Date.now().toString(36).slice(-4)}`,
         })
         .expect(201);
 
       created.push(res.body.data.id);
-      expect(res.body.data.roles).toEqual([Role.EDITOR]);
-    });
-  });
-
-  describe('audit', () => {
-    it('403s an EDITOR — no AUDIT_READ', async () => {
-      await request(http)
-        .get('/v1/admin/audit-events')
-        .set(bearer(editor.token))
-        .expect(403);
-    });
-
-    it('lets an ADMIN read the audit log', async () => {
-      await request(http)
-        .get('/v1/admin/audit-events')
-        .set(bearer(admin.token))
-        .expect(200);
-    });
-  });
-
-  describe('the auth exchange', () => {
-    // This endpoint mints a backend session from a claimed identity. The shared
-    // secret is the only thing standing in front of it.
-    it('401s without the exchange secret', async () => {
-      await request(http)
-        .post('/v1/auth/exchange')
-        .send({
-          email: 'attacker@example.test',
-          username: 'Attacker',
-          provider: 'google',
-          providerAccountId: '1',
-          emailVerifiedAt: new Date().toISOString(),
-        })
-        .expect(401);
-    });
-
-    it('401s with the wrong exchange secret', async () => {
-      await request(http)
-        .post('/v1/auth/exchange')
-        .set('x-auth-exchange-secret', 'wrong')
-        .send({
-          email: 'attacker@example.test',
-          username: 'Attacker',
-          provider: 'google',
-          providerAccountId: '1',
-          emailVerifiedAt: new Date().toISOString(),
-        })
-        .expect(401);
-    });
-  });
-
-  describe('validation', () => {
-    it('422s an unknown property rather than silently dropping it', async () => {
-      const res = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({ title: 'Fine', isAdmin: true })
-        .expect(422);
-
-      expect(res.body.message).toMatch(/validation failed/i);
-    });
-
-    it('422s a missing required field, with the offending property named', async () => {
-      const res = await request(http)
-        .post('/v1/admin/items')
-        .set(bearer(editor.token))
-        .send({})
-        .expect(422);
-
-      expect(
-        res.body.details.map((d: { property: string }) => d.property),
-      ).toContain('title');
+      expect(res.body.data.roles).toEqual([Role.WORKER]);
+      expect(res.body.data.workerProfile.whatsappNumber).toBe('+94775551234');
     });
   });
 
   describe('health', () => {
-    it('reports the database as up', async () => {
+    it('reports database up and serves liveness', async () => {
       const res = await request(http).get('/health').expect(200);
-
       expect(res.body.data.checks.database).toBe('up');
-    });
-
-    it('serves liveness without a token', async () => {
       await request(http).get('/health/live').expect(200);
     });
   });

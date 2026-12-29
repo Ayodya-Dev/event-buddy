@@ -479,7 +479,7 @@
             "bearer": []
           }
         ],
-        "summary": "Create an internal staff member",
+        "summary": "Create an internal staff or worker account",
         "tags": [
           "staff"
         ]
@@ -547,6 +547,7 @@
               "enum": [
                 "SUPER_ADMIN",
                 "ADMIN",
+                "WORKER",
                 "EDITOR",
                 "VIEWER",
                 "USER"
@@ -565,6 +566,26 @@
           }
         ],
         "summary": "List internal staff (paginated, searchable, role-filterable)",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
+    "/v1/admin/staff/workers": {
+      "get": {
+        "operationId": "StaffController_listWorkers_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List workers with WhatsApp & referral profiles",
         "tags": [
           "staff"
         ]
@@ -665,6 +686,45 @@
         ]
       }
     },
+    "/v1/admin/staff/{id}/worker-profile": {
+      "patch": {
+        "operationId": "StaffController_updateWorkerProfile_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkerProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Configure WhatsApp & referral profile for a worker",
+        "tags": [
+          "staff"
+        ]
+      }
+    },
     "/v1/admin/audit-events": {
       "get": {
         "operationId": "AuditController_list_v1",
@@ -739,6 +799,7 @@
               "enum": [
                 "SUPER_ADMIN",
                 "ADMIN",
+                "WORKER",
                 "EDITOR",
                 "VIEWER",
                 "USER"
@@ -836,6 +897,7 @@
               "enum": [
                 "SUPER_ADMIN",
                 "ADMIN",
+                "WORKER",
                 "EDITOR",
                 "VIEWER",
                 "USER"
@@ -1089,174 +1151,25 @@
         ]
       }
     },
-    "/v1/items": {
+    "/v1/public/ceremony/active": {
       "get": {
-        "operationId": "ItemsController_list_v1",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "order",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "desc",
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "description": "Free-text match on the title",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "published",
-            "required": false,
-            "in": "query",
-            "description": "Admin list only — filter by draft/published",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
+        "operationId": "PublicCeremonyController_getActive_v1",
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "A page of published items."
+            "description": ""
           }
         },
-        "summary": "List published items",
+        "summary": "Get active ceremony, its active award packages, bank details, and PayHere availability",
         "tags": [
-          "items"
+          "public/ceremony"
         ]
       }
     },
-    "/v1/items/{slug}": {
+    "/v1/admin/ceremonies": {
       "get": {
-        "operationId": "ItemsController_findOne_v1",
-        "parameters": [
-          {
-            "name": "slug",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The item."
-          },
-          "404": {
-            "description": "No published item with that slug."
-          }
-        },
-        "summary": "Get one published item by slug",
-        "tags": [
-          "items"
-        ]
-      }
-    },
-    "/v1/admin/items": {
-      "get": {
-        "operationId": "AdminItemsController_list_v1",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "number"
-            }
-          },
-          {
-            "name": "sortBy",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "order",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "desc",
-              "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
-            }
-          },
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "description": "Free-text match on the title",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "published",
-            "required": false,
-            "in": "query",
-            "description": "Admin list only — filter by draft/published",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
+        "operationId": "AdminCeremoniesController_listCeremonies_v1",
+        "parameters": [],
         "responses": {
           "200": {
             "description": ""
@@ -1267,30 +1180,27 @@
             "bearer": []
           }
         ],
-        "summary": "List items, drafts included",
+        "summary": "List all ceremonies with packages and counts",
         "tags": [
-          "admin/items"
+          "admin/ceremonies"
         ]
       },
       "post": {
-        "operationId": "AdminItemsController_create_v1",
+        "operationId": "AdminCeremoniesController_createCeremony_v1",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateItemDto"
+                "$ref": "#/components/schemas/CreateCeremonyDto"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Item created."
-          },
-          "409": {
-            "description": "An item with that slug already exists."
+            "description": ""
           }
         },
         "security": [
@@ -1298,15 +1208,15 @@
             "bearer": []
           }
         ],
-        "summary": "Create an item",
+        "summary": "Create a ceremony edition",
         "tags": [
-          "admin/items"
+          "admin/ceremonies"
         ]
       }
     },
-    "/v1/admin/items/{id}": {
+    "/v1/admin/ceremonies/{id}": {
       "get": {
-        "operationId": "AdminItemsController_findOne_v1",
+        "operationId": "AdminCeremoniesController_getCeremony_v1",
         "parameters": [
           {
             "name": "id",
@@ -1327,13 +1237,13 @@
             "bearer": []
           }
         ],
-        "summary": "Get one item by id, draft or published",
+        "summary": "Get one ceremony by id",
         "tags": [
-          "admin/items"
+          "admin/ceremonies"
         ]
       },
       "patch": {
-        "operationId": "AdminItemsController_update_v1",
+        "operationId": "AdminCeremoniesController_updateCeremony_v1",
         "parameters": [
           {
             "name": "id",
@@ -1349,7 +1259,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateItemDto"
+                "$ref": "#/components/schemas/UpdateCeremonyDto"
               }
             }
           }
@@ -1364,13 +1274,109 @@
             "bearer": []
           }
         ],
-        "summary": "Update an item",
+        "summary": "Update a ceremony edition",
         "tags": [
-          "admin/items"
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/packages": {
+      "get": {
+        "operationId": "AdminCeremoniesController_listPackages_v1",
+        "parameters": [
+          {
+            "name": "ceremonyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List award packages (optionally by ceremony)",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCeremoniesController_createPackage_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an award package",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/packages/{id}": {
+      "patch": {
+        "operationId": "AdminCeremoniesController_updatePackage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an award package",
+        "tags": [
+          "admin/ceremonies"
         ]
       },
       "delete": {
-        "operationId": "AdminItemsController_remove_v1",
+        "operationId": "AdminCeremoniesController_deletePackage_v1",
         "parameters": [
           {
             "name": "id",
@@ -1383,7 +1389,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Item deleted."
+            "description": ""
           }
         },
         "security": [
@@ -1391,9 +1397,1599 @@
             "bearer": []
           }
         ],
-        "summary": "Soft-delete an item",
+        "summary": "Soft-delete an award package",
         "tags": [
-          "admin/items"
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/bank-accounts": {
+      "get": {
+        "operationId": "AdminCeremoniesController_listBankAccounts_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List bank accounts configured for bank transfers",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCeremoniesController_createBankAccount_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBankAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a bank account for manual transfers",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/bank-accounts/{id}": {
+      "patch": {
+        "operationId": "AdminCeremoniesController_updateBankAccount_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBankAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a bank account",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminCeremoniesController_deleteBankAccount_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a bank account",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/settings/payment-status": {
+      "get": {
+        "operationId": "AdminCeremoniesController_getPaymentSettingsStatus_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get PayHere gateway configuration status",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/ceremonies/{ceremonyId}/form-fields": {
+      "get": {
+        "operationId": "AdminCeremoniesController_listFormFields_v1",
+        "parameters": [
+          {
+            "name": "ceremonyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List custom registration form questions for a ceremony",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      },
+      "post": {
+        "operationId": "AdminCeremoniesController_createFormField_v1",
+        "parameters": [
+          {
+            "name": "ceremonyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFormFieldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a bilingual custom registration question to a ceremony",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/form-fields/{id}": {
+      "patch": {
+        "operationId": "AdminCeremoniesController_updateFormField_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFormFieldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a custom registration question",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminCeremoniesController_deleteFormField_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a custom registration question",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/admin/ceremonies/{ceremonyId}/form-fields/reorder": {
+      "post": {
+        "operationId": "AdminCeremoniesController_reorderFormFields_v1",
+        "parameters": [
+          {
+            "name": "ceremonyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderFormFieldsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reorder custom registration form questions",
+        "tags": [
+          "admin/ceremonies"
+        ]
+      }
+    },
+    "/v1/public/leads/{token}": {
+      "get": {
+        "operationId": "PublicLeadsController_getPrefill_v1",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get pre-fill details for a personalized WhatsApp registration link",
+        "tags": [
+          "public/leads"
+        ]
+      }
+    },
+    "/v1/admin/leads": {
+      "get": {
+        "operationId": "AdminLeadsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignedWorkerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "CONTACTED",
+                "NEED_CALLBACK",
+                "INTERESTED",
+                "FORM_SENT",
+                "REGISTERED",
+                "PAID",
+                "NOT_INTERESTED",
+                "NO_ANSWER"
+              ]
+            }
+          },
+          {
+            "name": "followUpFilter",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overdue",
+                "today",
+                "due",
+                "callback",
+                "unregistered",
+                "converted"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List leads & follow-ups (automatically scoped to caller for WORKER role)",
+        "tags": [
+          "admin/leads"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLeadsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new lead",
+        "tags": [
+          "admin/leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/check-duplicate": {
+      "get": {
+        "operationId": "AdminLeadsController_checkDuplicate_v1",
+        "parameters": [
+          {
+            "name": "phone",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check if a phone number already exists as a lead",
+        "tags": [
+          "admin/leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/export.csv": {
+      "get": {
+        "operationId": "AdminLeadsController_exportCsv_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignedWorkerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "CONTACTED",
+                "NEED_CALLBACK",
+                "INTERESTED",
+                "FORM_SENT",
+                "REGISTERED",
+                "PAID",
+                "NOT_INTERESTED",
+                "NO_ANSWER"
+              ]
+            }
+          },
+          {
+            "name": "followUpFilter",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overdue",
+                "today",
+                "due",
+                "callback",
+                "unregistered",
+                "converted"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export filtered leads as Excel-ready CSV",
+        "tags": [
+          "admin/leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/{id}": {
+      "get": {
+        "operationId": "AdminLeadsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one lead with activity timeline",
+        "tags": [
+          "admin/leads"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminLeadsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a lead",
+        "tags": [
+          "admin/leads"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminLeadsController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a lead",
+        "tags": [
+          "admin/leads"
+        ]
+      }
+    },
+    "/v1/admin/leads/{id}/activities": {
+      "post": {
+        "operationId": "AdminLeadsController_addActivity_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLeadActivityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Log a follow-up call/WhatsApp/note and optionally update status",
+        "tags": [
+          "admin/leads"
+        ]
+      }
+    },
+    "/v1/public/payments/payhere/initiate/{referenceCode}": {
+      "post": {
+        "operationId": "PublicPaymentsController_initiatePayHere_v1",
+        "parameters": [
+          {
+            "name": "referenceCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a signed PayHere LKR checkout payload for a registration",
+        "tags": [
+          "public/payments"
+        ]
+      }
+    },
+    "/v1/public/payments/payhere/notify": {
+      "post": {
+        "operationId": "PublicPaymentsController_notifyPayHere_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "PayHere server-to-server webhook callback (notify_url)",
+        "tags": [
+          "public/payments"
+        ]
+      }
+    },
+    "/v1/admin/payments": {
+      "get": {
+        "operationId": "AdminPaymentsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INITIATED",
+                "PENDING_VERIFICATION",
+                "SUCCEEDED",
+                "REJECTED",
+                "FAILED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "method",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAYHERE",
+                "BANK_TRANSFER",
+                "CASH"
+              ]
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List payments and bank transfer receipts",
+        "tags": [
+          "admin/payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/{id}/approve": {
+      "post": {
+        "operationId": "AdminPaymentsController_approve_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a bank transfer receipt payment",
+        "tags": [
+          "admin/payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/{id}/reject": {
+      "post": {
+        "operationId": "AdminPaymentsController_reject_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectPaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a bank transfer receipt payment with reason",
+        "tags": [
+          "admin/payments"
+        ]
+      }
+    },
+    "/v1/public/registrations": {
+      "post": {
+        "operationId": "PublicRegistrationsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePublicRegistrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Submit a public award registration",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/public/registrations/upload-init": {
+      "post": {
+        "operationId": "PublicRegistrationsController_initFormUpload_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitPublicUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Init a presigned upload for a bank receipt or custom form file during registration",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/public/registrations/upload-confirm": {
+      "post": {
+        "operationId": "PublicRegistrationsController_confirmFormUpload_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPublicUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Confirm a pre-submit registration file or bank receipt upload",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/public/registrations/{referenceCode}": {
+      "get": {
+        "operationId": "PublicRegistrationsController_getStatus_v1",
+        "parameters": [
+          {
+            "name": "referenceCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Track registration & payment status by reference code",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/public/registrations/{referenceCode}/receipt-upload-init": {
+      "post": {
+        "operationId": "PublicRegistrationsController_initReceiptUpload_v1",
+        "parameters": [
+          {
+            "name": "referenceCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InitPublicReceiptUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Get a presigned URL to upload a bank transfer receipt",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/public/registrations/{referenceCode}/receipt-confirm": {
+      "post": {
+        "operationId": "PublicRegistrationsController_confirmReceiptUpload_v1",
+        "parameters": [
+          {
+            "name": "referenceCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPublicReceiptUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Confirm bank transfer receipt upload and queue for verification",
+        "tags": [
+          "public/registrations"
+        ]
+      }
+    },
+    "/v1/admin/registrations": {
+      "get": {
+        "operationId": "AdminRegistrationsController_list_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "packageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignedWorkerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAYHERE",
+                "BANK_TRANSFER",
+                "CASH"
+              ]
+            }
+          },
+          {
+            "name": "paymentStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNPAID",
+                "RECEIPT_UPLOADED",
+                "VERIFIED",
+                "PAID_ONLINE",
+                "REJECTED",
+                "REFUNDED"
+              ]
+            }
+          },
+          {
+            "name": "registrationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "CONFIRMED",
+                "CANCELLED",
+                "ATTENDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List award registrations (worker-scoped unless ADMIN)",
+        "tags": [
+          "admin/registrations"
+        ]
+      },
+      "post": {
+        "operationId": "AdminRegistrationsController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminRegistrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a registration on behalf of an applicant / lead",
+        "tags": [
+          "admin/registrations"
+        ]
+      }
+    },
+    "/v1/admin/registrations/export.csv": {
+      "get": {
+        "operationId": "AdminRegistrationsController_exportCsv_v1",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ceremonyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "packageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignedWorkerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAYHERE",
+                "BANK_TRANSFER",
+                "CASH"
+              ]
+            }
+          },
+          {
+            "name": "paymentStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNPAID",
+                "RECEIPT_UPLOADED",
+                "VERIFIED",
+                "PAID_ONLINE",
+                "REJECTED",
+                "REFUNDED"
+              ]
+            }
+          },
+          {
+            "name": "registrationStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "CONFIRMED",
+                "CANCELLED",
+                "ATTENDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export filtered registrations as Excel-ready CSV",
+        "tags": [
+          "admin/registrations"
+        ]
+      }
+    },
+    "/v1/admin/registrations/{id}": {
+      "get": {
+        "operationId": "AdminRegistrationsController_findOne_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get registration details with payment receipts",
+        "tags": [
+          "admin/registrations"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminRegistrationsController_update_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRegistrationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a registration",
+        "tags": [
+          "admin/registrations"
+        ]
+      }
+    },
+    "/v1/admin/registrations/{id}/receipt": {
+      "post": {
+        "operationId": "AdminRegistrationsController_attachReceipt_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPublicReceiptUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach an uploaded bank transfer receipt to a registration",
+        "tags": [
+          "admin/registrations"
+        ]
+      }
+    },
+    "/v1/admin/dashboard/summary": {
+      "get": {
+        "operationId": "DashboardController_getSummary_v1",
+        "parameters": [
+          {
+            "name": "ceremonyId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get operational dashboard KPIs, callbacks due, and per-worker performance breakdown",
+        "tags": [
+          "admin/dashboard"
         ]
       }
     }
@@ -1608,11 +3204,11 @@
         "properties": {
           "email": {
             "type": "string",
-            "example": "staff@acme.example"
+            "example": "worker4@rbea.lk"
           },
           "username": {
             "type": "string",
-            "example": "Jane Agent"
+            "example": "Nimal Silva"
           },
           "password": {
             "type": "string",
@@ -1622,18 +3218,31 @@
           "roles": {
             "type": "array",
             "example": [
-              "EDITOR"
+              "WORKER"
             ],
             "items": {
               "type": "string",
               "enum": [
                 "SUPER_ADMIN",
                 "ADMIN",
+                "WORKER",
                 "EDITOR",
                 "VIEWER",
                 "USER"
               ]
             }
+          },
+          "workerDisplayName": {
+            "type": "string",
+            "example": "WhatsApp Desk 4"
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "example": "+94771000004"
+          },
+          "referralCode": {
+            "type": "string",
+            "example": "w4"
           }
         },
         "required": [
@@ -1656,6 +3265,7 @@
               "enum": [
                 "SUPER_ADMIN",
                 "ADMIN",
+                "WORKER",
                 "EDITOR",
                 "VIEWER",
                 "USER"
@@ -1665,6 +3275,32 @@
         },
         "required": [
           "roles"
+        ]
+      },
+      "UpdateWorkerProfileDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "WhatsApp Desk 1"
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "example": "+94771000001"
+          },
+          "referralCode": {
+            "type": "string",
+            "example": "w1"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "displayName",
+          "whatsappNumber",
+          "referralCode"
         ]
       },
       "CreateUploadDto": {
@@ -1683,7 +3319,8 @@
             "example": "item",
             "description": "Logical group: item|avatar|banner|document|misc",
             "enum": [
-              "item",
+              "receipt",
+              "form-attachment",
               "avatar",
               "banner",
               "document",
@@ -1706,23 +3343,333 @@
           "contentType"
         ]
       },
-      "CreateItemDto": {
+      "CreateCeremonyDto": {
         "type": "object",
         "properties": {
-          "title": {
+          "name": {
             "type": "string",
-            "example": "My first item"
+            "example": "Royal Business Excellence Award 2026"
+          },
+          "tagline": {
+            "type": "string",
+            "example": "Honoring Visionary Entrepreneurs"
           },
           "description": {
-            "type": "string",
-            "example": "A longer description of the item."
+            "type": "string"
           },
-          "published": {
+          "eventDate": {
+            "type": "string",
+            "example": "2026-11-28T17:30:00+05:30"
+          },
+          "venue": {
+            "type": "string",
+            "example": "Shangri-La Hotel, Colombo"
+          },
+          "isActive": {
             "type": "boolean",
             "default": false
           },
-          "imageFileIds": {
-            "description": "FileAsset ids from POST /v1/admin/files/uploads",
+          "registrationOpen": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateCeremonyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "eventDate": {
+            "type": "string"
+          },
+          "venue": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "registrationOpen": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreatePackageDto": {
+        "type": "object",
+        "properties": {
+          "ceremonyId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Gold Excellence Package"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "number",
+            "example": 4500000,
+            "description": "Price in minor units (LKR cents, e.g. 45,000 LKR = 4500000)"
+          },
+          "currency": {
+            "type": "string",
+            "default": "LKR"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxGuests": {
+            "type": "number",
+            "default": 1
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "ceremonyId",
+          "name",
+          "priceCents"
+        ]
+      },
+      "UpdatePackageDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "number"
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maxGuests": {
+            "type": "number"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CreateBankAccountDto": {
+        "type": "object",
+        "properties": {
+          "bankName": {
+            "type": "string",
+            "example": "Commercial Bank of Ceylon PLC"
+          },
+          "branchName": {
+            "type": "string",
+            "example": "Colombo City Branch"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "Royal Business Excellence Award"
+          },
+          "accountNumber": {
+            "type": "string",
+            "example": "1000-0000-0000"
+          },
+          "swiftCode": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "bankName",
+          "accountName",
+          "accountNumber"
+        ]
+      },
+      "UpdateBankAccountDto": {
+        "type": "object",
+        "properties": {
+          "bankName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "accountNumber": {
+            "type": "string"
+          },
+          "swiftCode": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        }
+      },
+      "FormFieldOptionDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "1 - 3 years"
+          },
+          "labelSi": {
+            "type": "string",
+            "example": "වසර 1 - 3"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "CreateFormFieldDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Years in Business"
+          },
+          "labelSi": {
+            "type": "string",
+            "example": "ව්‍යාපාරයේ පළපුරුද්ද (වසර ගණන)"
+          },
+          "helpText": {
+            "type": "string"
+          },
+          "helpTextSi": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "NUMBER",
+              "SELECT",
+              "RADIO",
+              "CHECKBOX",
+              "DATE",
+              "FILE"
+            ],
+            "default": "SHORT_TEXT"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldOptionDto"
+            }
+          },
+          "required": {
+            "type": "boolean",
+            "default": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "default": 0
+          }
+        },
+        "required": [
+          "label",
+          "type"
+        ]
+      },
+      "UpdateFormFieldDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "labelSi": {
+            "type": "string"
+          },
+          "helpText": {
+            "type": "string"
+          },
+          "helpTextSi": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SHORT_TEXT",
+              "LONG_TEXT",
+              "NUMBER",
+              "SELECT",
+              "RADIO",
+              "CHECKBOX",
+              "DATE",
+              "FILE"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormFieldOptionDto"
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        }
+      },
+      "ReorderFormFieldsDto": {
+        "type": "object",
+        "properties": {
+          "fieldIds": {
+            "description": "Ordered array of field IDs",
             "type": "array",
             "items": {
               "type": "string"
@@ -1730,30 +3677,497 @@
           }
         },
         "required": [
-          "title"
+          "fieldIds"
         ]
       },
-      "UpdateItemDto": {
+      "CreateLeadDto": {
         "type": "object",
         "properties": {
-          "title": {
+          "ceremonyId": {
             "type": "string",
-            "example": "My first item"
+            "description": "Defaults to the currently active ceremony if omitted"
           },
-          "description": {
+          "assignedWorkerId": {
             "type": "string",
-            "example": "A longer description of the item."
+            "description": "Assigned worker userId. Ignored for WORKER role (always assigned to self)."
           },
-          "published": {
-            "type": "boolean",
-            "default": false
+          "fullName": {
+            "type": "string",
+            "example": "Kasun Perera"
           },
-          "imageFileIds": {
-            "description": "FileAsset ids from POST /v1/admin/files/uploads",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "phone": {
+            "type": "string",
+            "example": "0771234567"
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "example": "0771234567"
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Perera Holdings (Pvt) Ltd"
+          },
+          "address": {
+            "type": "string",
+            "example": "Colombo 07"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "FACEBOOK_AD",
+              "WHATSAPP_DIRECT",
+              "REFERRAL",
+              "WEBSITE",
+              "WALK_IN",
+              "OTHER"
+            ],
+            "default": "FACEBOOK_AD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "NEED_CALLBACK",
+              "INTERESTED",
+              "FORM_SENT",
+              "REGISTERED",
+              "PAID",
+              "NOT_INTERESTED",
+              "NO_ANSWER"
+            ],
+            "default": "NEW"
+          },
+          "interestedPackageId": {
+            "type": "string"
+          },
+          "nextFollowUpAt": {
+            "type": "string",
+            "example": "2026-08-15T10:00:00+05:30"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName",
+          "phone"
+        ]
+      },
+      "UpdateLeadDto": {
+        "type": "object",
+        "properties": {
+          "assignedWorkerId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "whatsappNumber": {
+            "type": "string"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "FACEBOOK_AD",
+              "WHATSAPP_DIRECT",
+              "REFERRAL",
+              "WEBSITE",
+              "WALK_IN",
+              "OTHER"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "NEED_CALLBACK",
+              "INTERESTED",
+              "FORM_SENT",
+              "REGISTERED",
+              "PAID",
+              "NOT_INTERESTED",
+              "NO_ANSWER"
+            ]
+          },
+          "interestedPackageId": {
+            "type": "string"
+          },
+          "nextFollowUpAt": {
+            "type": "string"
+          },
+          "lastContactedAt": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      },
+      "AddLeadActivityDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NOTE",
+              "CALL",
+              "WHATSAPP",
+              "STATUS_CHANGE"
+            ],
+            "default": "NOTE"
+          },
+          "note": {
+            "type": "string",
+            "example": "Called customer, asked to call back tomorrow evening."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "NEED_CALLBACK",
+              "INTERESTED",
+              "FORM_SENT",
+              "REGISTERED",
+              "PAID",
+              "NOT_INTERESTED",
+              "NO_ANSWER"
+            ]
+          },
+          "nextFollowUpAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "RejectPaymentDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Transfer slip is blurry / amount does not match."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreatePublicRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "packageId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Kasun Perera"
+          },
+          "businessName": {
+            "type": "string",
+            "example": "Perera Holdings (Pvt) Ltd"
+          },
+          "designation": {
+            "type": "string",
+            "example": "Managing Director"
+          },
+          "awardCategory": {
+            "type": "string",
+            "example": "Best Emerging Entrepreneur"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0771234567"
+          },
+          "whatsappNumber": {
+            "type": "string",
+            "example": "0771234567"
+          },
+          "email": {
+            "type": "string",
+            "example": "kasun@example.com"
+          },
+          "address": {
+            "type": "string",
+            "example": "No. 42, Galle Road, Colombo 03"
+          },
+          "city": {
+            "type": "string",
+            "example": "Colombo"
+          },
+          "nicOrPassport": {
+            "type": "string",
+            "example": "901234567V"
+          },
+          "guestCount": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 20
+          },
+          "notes": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "PAYHERE",
+              "BANK_TRANSFER"
+            ]
+          },
+          "referralCode": {
+            "type": "string",
+            "description": "Worker referral code from ?ref=... query param"
+          },
+          "leadToken": {
+            "type": "string",
+            "description": "Personalized lead publicToken from ?lead=... query param"
+          },
+          "customAnswers": {
+            "type": "object",
+            "description": "Answers to custom CeremonyFormField questions keyed by field.key"
+          },
+          "receiptAssetId": {
+            "type": "string",
+            "description": "Optional FileAsset ID of a bank transfer receipt uploaded directly on the registration form"
+          },
+          "bankReference": {
+            "type": "string",
+            "example": "CB-8849201"
+          },
+          "transferDate": {
+            "type": "string",
+            "example": "2026-08-14"
+          }
+        },
+        "required": [
+          "packageId",
+          "fullName",
+          "phone",
+          "address",
+          "paymentMethod"
+        ]
+      },
+      "InitPublicUploadDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "form-attachment"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "example": "bank-slip.jpg"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf"
+            ],
+            "example": "image/jpeg"
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "contentType"
+        ]
+      },
+      "ConfirmPublicUploadDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId"
+        ]
+      },
+      "InitPublicReceiptUploadDto": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "example": "bank-slip.jpg"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf"
+            ],
+            "example": "image/jpeg"
+          }
+        },
+        "required": [
+          "filename",
+          "contentType"
+        ]
+      },
+      "ConfirmPublicReceiptUploadDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "bankReference": {
+            "type": "string",
+            "example": "CB-8849201"
+          },
+          "transferDate": {
+            "type": "string",
+            "example": "2026-08-14"
+          }
+        },
+        "required": [
+          "assetId"
+        ]
+      },
+      "CreateAdminRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "packageId": {
+            "type": "string"
+          },
+          "leadId": {
+            "type": "string"
+          },
+          "assignedWorkerId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "designation": {
+            "type": "string"
+          },
+          "awardCategory": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "whatsappNumber": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "nicOrPassport": {
+            "type": "string"
+          },
+          "guestCount": {
+            "type": "number",
+            "default": 1
+          },
+          "notes": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "PAYHERE",
+              "BANK_TRANSFER",
+              "CASH"
+            ],
+            "default": "BANK_TRANSFER"
+          },
+          "receiptFileId": {
+            "type": "string",
+            "description": "Optional already-uploaded FileAsset id for a bank receipt"
+          },
+          "bankReference": {
+            "type": "string"
+          },
+          "transferDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "packageId",
+          "fullName",
+          "phone",
+          "address",
+          "paymentMethod"
+        ]
+      },
+      "UpdateRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "designation": {
+            "type": "string"
+          },
+          "awardCategory": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "whatsappNumber": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "guestCount": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "registrationStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "CONFIRMED",
+              "CANCELLED",
+              "ATTENDED"
+            ]
+          },
+          "assignedWorkerId": {
+            "type": "string"
           }
         }
       }

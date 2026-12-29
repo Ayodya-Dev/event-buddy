@@ -1,7 +1,7 @@
 // Canonical logical `kind` groups accepted by the Files module (DTO-validated via @IsIn).
-// Add one per model that owns uploads — `item` belongs to the example feature.
 export const FILE_KINDS = [
-  'item',
+  'receipt',
+  'form-attachment',
   'avatar',
   'banner',
   'document',
@@ -21,8 +21,8 @@ const EXT_BY_TYPE: Record<string, string> = {
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const DOC_MAX_BYTES = 25 * 1024 * 1024; // 25 MB
 
-// Kinds allowed to hold documents (PDF). Everything else is image-only.
-const DOCUMENT_KINDS = new Set(['document']);
+// Kinds allowed to hold documents (PDF) in addition to images.
+const DOCUMENT_KINDS = new Set(['document', 'receipt', 'form-attachment']);
 
 export function allowedContentTypes(kind: string): readonly string[] {
   return DOCUMENT_KINDS.has(kind) ? DOC_TYPES : IMAGE_TYPES;

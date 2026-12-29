@@ -303,8 +303,25 @@ export interface paths {
         /** List internal staff (paginated, searchable, role-filterable) */
         get: operations["StaffController_list_v1"];
         put?: never;
-        /** Create an internal staff member */
+        /** Create an internal staff or worker account */
         post: operations["StaffController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/staff/workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List workers with WhatsApp & referral profiles */
+        get: operations["StaffController_listWorkers_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -344,6 +361,23 @@ export interface paths {
         head?: never;
         /** Replace a staff member roles */
         patch: operations["StaffController_replaceRoles_v1"];
+        trace?: never;
+    };
+    "/v1/admin/staff/{id}/worker-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Configure WhatsApp & referral profile for a worker */
+        patch: operations["StaffController_updateWorkerProfile_v1"];
         trace?: never;
     };
     "/v1/admin/audit-events": {
@@ -466,15 +500,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/items": {
+    "/v1/public/ceremony/active": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List published items */
-        get: operations["ItemsController_list_v1"];
+        /** Get active ceremony, its active award packages, bank details, and PayHere availability */
+        get: operations["PublicCeremonyController_getActive_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -483,15 +517,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/items/{slug}": {
+    "/v1/admin/ceremonies": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get one published item by slug */
-        get: operations["ItemsController_findOne_v1"];
+        /** List all ceremonies with packages and counts */
+        get: operations["AdminCeremoniesController_listCeremonies_v1"];
+        put?: never;
+        /** Create a ceremony edition */
+        post: operations["AdminCeremoniesController_createCeremony_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ceremonies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one ceremony by id */
+        get: operations["AdminCeremoniesController_getCeremony_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a ceremony edition */
+        patch: operations["AdminCeremoniesController_updateCeremony_v1"];
+        trace?: never;
+    };
+    "/v1/admin/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List award packages (optionally by ceremony) */
+        get: operations["AdminCeremoniesController_listPackages_v1"];
+        put?: never;
+        /** Create an award package */
+        post: operations["AdminCeremoniesController_createPackage_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete an award package */
+        delete: operations["AdminCeremoniesController_deletePackage_v1"];
+        options?: never;
+        head?: never;
+        /** Update an award package */
+        patch: operations["AdminCeremoniesController_updatePackage_v1"];
+        trace?: never;
+    };
+    "/v1/admin/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List bank accounts configured for bank transfers */
+        get: operations["AdminCeremoniesController_listBankAccounts_v1"];
+        put?: never;
+        /** Create a bank account for manual transfers */
+        post: operations["AdminCeremoniesController_createBankAccount_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/bank-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a bank account */
+        delete: operations["AdminCeremoniesController_deleteBankAccount_v1"];
+        options?: never;
+        head?: never;
+        /** Update a bank account */
+        patch: operations["AdminCeremoniesController_updateBankAccount_v1"];
+        trace?: never;
+    };
+    "/v1/admin/settings/payment-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get PayHere gateway configuration status */
+        get: operations["AdminCeremoniesController_getPaymentSettingsStatus_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -500,41 +642,436 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/items": {
+    "/v1/admin/ceremonies/{ceremonyId}/form-fields": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List items, drafts included */
-        get: operations["AdminItemsController_list_v1"];
+        /** List custom registration form questions for a ceremony */
+        get: operations["AdminCeremoniesController_listFormFields_v1"];
         put?: never;
-        /** Create an item */
-        post: operations["AdminItemsController_create_v1"];
+        /** Add a bilingual custom registration question to a ceremony */
+        post: operations["AdminCeremoniesController_createFormField_v1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/items/{id}": {
+    "/v1/admin/form-fields/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get one item by id, draft or published */
-        get: operations["AdminItemsController_findOne_v1"];
+        get?: never;
         put?: never;
         post?: never;
-        /** Soft-delete an item */
-        delete: operations["AdminItemsController_remove_v1"];
+        /** Delete a custom registration question */
+        delete: operations["AdminCeremoniesController_deleteFormField_v1"];
         options?: never;
         head?: never;
-        /** Update an item */
-        patch: operations["AdminItemsController_update_v1"];
+        /** Update a custom registration question */
+        patch: operations["AdminCeremoniesController_updateFormField_v1"];
+        trace?: never;
+    };
+    "/v1/admin/ceremonies/{ceremonyId}/form-fields/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder custom registration form questions */
+        post: operations["AdminCeremoniesController_reorderFormFields_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/leads/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get pre-fill details for a personalized WhatsApp registration link */
+        get: operations["PublicLeadsController_getPrefill_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List leads & follow-ups (automatically scoped to caller for WORKER role) */
+        get: operations["AdminLeadsController_list_v1"];
+        put?: never;
+        /** Create a new lead */
+        post: operations["AdminLeadsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/check-duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check if a phone number already exists as a lead */
+        get: operations["AdminLeadsController_checkDuplicate_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export filtered leads as Excel-ready CSV */
+        get: operations["AdminLeadsController_exportCsv_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one lead with activity timeline */
+        get: operations["AdminLeadsController_findOne_v1"];
+        put?: never;
+        post?: never;
+        /** Soft-delete a lead */
+        delete: operations["AdminLeadsController_remove_v1"];
+        options?: never;
+        head?: never;
+        /** Update a lead */
+        patch: operations["AdminLeadsController_update_v1"];
+        trace?: never;
+    };
+    "/v1/admin/leads/{id}/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log a follow-up call/WhatsApp/note and optionally update status */
+        post: operations["AdminLeadsController_addActivity_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/payments/payhere/initiate/{referenceCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a signed PayHere LKR checkout payload for a registration */
+        post: operations["PublicPaymentsController_initiatePayHere_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/payments/payhere/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** PayHere server-to-server webhook callback (notify_url) */
+        post: operations["PublicPaymentsController_notifyPayHere_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payments and bank transfer receipts */
+        get: operations["AdminPaymentsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a bank transfer receipt payment */
+        post: operations["AdminPaymentsController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a bank transfer receipt payment with reason */
+        post: operations["AdminPaymentsController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit a public award registration */
+        post: operations["PublicRegistrationsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/upload-init": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Init a presigned upload for a bank receipt or custom form file during registration */
+        post: operations["PublicRegistrationsController_initFormUpload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/upload-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a pre-submit registration file or bank receipt upload */
+        post: operations["PublicRegistrationsController_confirmFormUpload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{referenceCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Track registration & payment status by reference code */
+        get: operations["PublicRegistrationsController_getStatus_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{referenceCode}/receipt-upload-init": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a presigned URL to upload a bank transfer receipt */
+        post: operations["PublicRegistrationsController_initReceiptUpload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{referenceCode}/receipt-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm bank transfer receipt upload and queue for verification */
+        post: operations["PublicRegistrationsController_confirmReceiptUpload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List award registrations (worker-scoped unless ADMIN) */
+        get: operations["AdminRegistrationsController_list_v1"];
+        put?: never;
+        /** Create a registration on behalf of an applicant / lead */
+        post: operations["AdminRegistrationsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/registrations/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export filtered registrations as Excel-ready CSV */
+        get: operations["AdminRegistrationsController_exportCsv_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/registrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get registration details with payment receipts */
+        get: operations["AdminRegistrationsController_findOne_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a registration */
+        patch: operations["AdminRegistrationsController_update_v1"];
+        trace?: never;
+    };
+    "/v1/admin/registrations/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach an uploaded bank transfer receipt to a registration */
+        post: operations["AdminRegistrationsController_attachReceipt_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get operational dashboard KPIs, callbacks due, and per-worker performance breakdown */
+        get: operations["DashboardController_getSummary_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -661,18 +1198,24 @@ export interface components {
             refreshToken: string;
         };
         CreateStaffDto: {
-            /** @example staff@acme.example */
+            /** @example worker4@rbea.lk */
             email: string;
-            /** @example Jane Agent */
+            /** @example Nimal Silva */
             username: string;
             /** @example password123 */
             password: string;
             /**
              * @example [
-             *       "EDITOR"
+             *       "WORKER"
              *     ]
              */
-            roles: ("SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER")[];
+            roles: ("SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER")[];
+            /** @example WhatsApp Desk 4 */
+            workerDisplayName?: string;
+            /** @example +94771000004 */
+            whatsappNumber?: string;
+            /** @example w4 */
+            referralCode?: string;
         };
         UpdateStaffRolesDto: {
             /**
@@ -680,7 +1223,17 @@ export interface components {
              *       "ADMIN"
              *     ]
              */
-            roles: ("SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER")[];
+            roles: ("SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER")[];
+        };
+        UpdateWorkerProfileDto: {
+            /** @example WhatsApp Desk 1 */
+            displayName: string;
+            /** @example +94771000001 */
+            whatsappNumber: string;
+            /** @example w1 */
+            referralCode: string;
+            /** @default true */
+            isActive: boolean;
         };
         CreateUploadDto: {
             /**
@@ -693,31 +1246,307 @@ export interface components {
              * @example item
              * @enum {string}
              */
-            kind: "item" | "avatar" | "banner" | "document" | "misc";
+            kind: "receipt" | "form-attachment" | "avatar" | "banner" | "document" | "misc";
             /** @example galle-front.jpg */
             filename: string;
             /** @example image/jpeg */
             contentType: string;
         };
-        CreateItemDto: {
-            /** @example My first item */
-            title: string;
-            /** @example A longer description of the item. */
+        CreateCeremonyDto: {
+            /** @example Royal Business Excellence Award 2026 */
+            name: string;
+            /** @example Honoring Visionary Entrepreneurs */
+            tagline?: string;
             description?: string;
+            /** @example 2026-11-28T17:30:00+05:30 */
+            eventDate?: string;
+            /** @example Shangri-La Hotel, Colombo */
+            venue?: string;
             /** @default false */
-            published: boolean;
-            /** @description FileAsset ids from POST /v1/admin/files/uploads */
-            imageFileIds?: string[];
+            isActive: boolean;
+            /** @default true */
+            registrationOpen: boolean;
         };
-        UpdateItemDto: {
-            /** @example My first item */
-            title?: string;
-            /** @example A longer description of the item. */
+        UpdateCeremonyDto: {
+            name?: string;
+            tagline?: string;
             description?: string;
+            eventDate?: string;
+            venue?: string;
+            isActive?: boolean;
+            registrationOpen?: boolean;
+        };
+        CreatePackageDto: {
+            ceremonyId: string;
+            /** @example Gold Excellence Package */
+            name: string;
+            description?: string;
+            /**
+             * @description Price in minor units (LKR cents, e.g. 45,000 LKR = 4500000)
+             * @example 4500000
+             */
+            priceCents: number;
+            /** @default LKR */
+            currency: string;
+            features?: string[];
+            /** @default 1 */
+            maxGuests: number;
+            /** @default 0 */
+            sortOrder: number;
+            /** @default true */
+            isActive: boolean;
+        };
+        UpdatePackageDto: {
+            name?: string;
+            description?: string;
+            priceCents?: number;
+            features?: string[];
+            maxGuests?: number;
+            sortOrder?: number;
+            isActive?: boolean;
+        };
+        CreateBankAccountDto: {
+            /** @example Commercial Bank of Ceylon PLC */
+            bankName: string;
+            /** @example Colombo City Branch */
+            branchName?: string;
+            /** @example Royal Business Excellence Award */
+            accountName: string;
+            /** @example 1000-0000-0000 */
+            accountNumber: string;
+            swiftCode?: string;
+            instructions?: string;
+            /** @default true */
+            isActive: boolean;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateBankAccountDto: {
+            bankName?: string;
+            branchName?: string;
+            accountName?: string;
+            accountNumber?: string;
+            swiftCode?: string;
+            instructions?: string;
+            isActive?: boolean;
+            sortOrder?: number;
+        };
+        FormFieldOptionDto: {
+            /** @example 1 - 3 years */
+            label: string;
+            /** @example වසර 1 - 3 */
+            labelSi?: string;
+        };
+        CreateFormFieldDto: {
+            /** @example Years in Business */
+            label: string;
+            /** @example ව්‍යාපාරයේ පළපුරුද්ද (වසර ගණන) */
+            labelSi?: string;
+            helpText?: string;
+            helpTextSi?: string;
+            /**
+             * @default SHORT_TEXT
+             * @enum {string}
+             */
+            type: "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "SELECT" | "RADIO" | "CHECKBOX" | "DATE" | "FILE";
+            options?: components["schemas"]["FormFieldOptionDto"][];
             /** @default false */
-            published: boolean;
-            /** @description FileAsset ids from POST /v1/admin/files/uploads */
-            imageFileIds?: string[];
+            required: boolean;
+            /** @default true */
+            isActive: boolean;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        UpdateFormFieldDto: {
+            label?: string;
+            labelSi?: string;
+            helpText?: string;
+            helpTextSi?: string;
+            /** @enum {string} */
+            type?: "SHORT_TEXT" | "LONG_TEXT" | "NUMBER" | "SELECT" | "RADIO" | "CHECKBOX" | "DATE" | "FILE";
+            options?: components["schemas"]["FormFieldOptionDto"][];
+            required?: boolean;
+            isActive?: boolean;
+            sortOrder?: number;
+        };
+        ReorderFormFieldsDto: {
+            /** @description Ordered array of field IDs */
+            fieldIds: string[];
+        };
+        CreateLeadDto: {
+            /** @description Defaults to the currently active ceremony if omitted */
+            ceremonyId?: string;
+            /** @description Assigned worker userId. Ignored for WORKER role (always assigned to self). */
+            assignedWorkerId?: string;
+            /** @example Kasun Perera */
+            fullName: string;
+            /** @example 0771234567 */
+            phone: string;
+            /** @example 0771234567 */
+            whatsappNumber?: string;
+            /** @example Perera Holdings (Pvt) Ltd */
+            businessName?: string;
+            /** @example Colombo 07 */
+            address?: string;
+            /**
+             * @default FACEBOOK_AD
+             * @enum {string}
+             */
+            source: "FACEBOOK_AD" | "WHATSAPP_DIRECT" | "REFERRAL" | "WEBSITE" | "WALK_IN" | "OTHER";
+            /**
+             * @default NEW
+             * @enum {string}
+             */
+            status: "NEW" | "CONTACTED" | "NEED_CALLBACK" | "INTERESTED" | "FORM_SENT" | "REGISTERED" | "PAID" | "NOT_INTERESTED" | "NO_ANSWER";
+            interestedPackageId?: string;
+            /** @example 2026-08-15T10:00:00+05:30 */
+            nextFollowUpAt?: string;
+            notes?: string;
+        };
+        UpdateLeadDto: {
+            assignedWorkerId?: string;
+            fullName?: string;
+            phone?: string;
+            whatsappNumber?: string;
+            businessName?: string;
+            address?: string;
+            /** @enum {string} */
+            source?: "FACEBOOK_AD" | "WHATSAPP_DIRECT" | "REFERRAL" | "WEBSITE" | "WALK_IN" | "OTHER";
+            /** @enum {string} */
+            status?: "NEW" | "CONTACTED" | "NEED_CALLBACK" | "INTERESTED" | "FORM_SENT" | "REGISTERED" | "PAID" | "NOT_INTERESTED" | "NO_ANSWER";
+            interestedPackageId?: string;
+            nextFollowUpAt?: string;
+            lastContactedAt?: string;
+            notes?: string;
+        };
+        AddLeadActivityDto: {
+            /**
+             * @default NOTE
+             * @enum {string}
+             */
+            type: "NOTE" | "CALL" | "WHATSAPP" | "STATUS_CHANGE";
+            /** @example Called customer, asked to call back tomorrow evening. */
+            note: string;
+            /** @enum {string} */
+            status?: "NEW" | "CONTACTED" | "NEED_CALLBACK" | "INTERESTED" | "FORM_SENT" | "REGISTERED" | "PAID" | "NOT_INTERESTED" | "NO_ANSWER";
+            nextFollowUpAt?: string;
+        };
+        RejectPaymentDto: {
+            /** @example Transfer slip is blurry / amount does not match. */
+            reason: string;
+        };
+        CreatePublicRegistrationDto: {
+            packageId: string;
+            /** @example Kasun Perera */
+            fullName: string;
+            /** @example Perera Holdings (Pvt) Ltd */
+            businessName?: string;
+            /** @example Managing Director */
+            designation?: string;
+            /** @example Best Emerging Entrepreneur */
+            awardCategory?: string;
+            /** @example 0771234567 */
+            phone: string;
+            /** @example 0771234567 */
+            whatsappNumber?: string;
+            /** @example kasun@example.com */
+            email?: string;
+            /** @example No. 42, Galle Road, Colombo 03 */
+            address: string;
+            /** @example Colombo */
+            city?: string;
+            /** @example 901234567V */
+            nicOrPassport?: string;
+            /** @default 1 */
+            guestCount: number;
+            notes?: string;
+            /** @enum {string} */
+            paymentMethod: "PAYHERE" | "BANK_TRANSFER";
+            /** @description Worker referral code from ?ref=... query param */
+            referralCode?: string;
+            /** @description Personalized lead publicToken from ?lead=... query param */
+            leadToken?: string;
+            /** @description Answers to custom CeremonyFormField questions keyed by field.key */
+            customAnswers?: Record<string, never>;
+            /** @description Optional FileAsset ID of a bank transfer receipt uploaded directly on the registration form */
+            receiptAssetId?: string;
+            /** @example CB-8849201 */
+            bankReference?: string;
+            /** @example 2026-08-14 */
+            transferDate?: string;
+        };
+        InitPublicUploadDto: {
+            /** @enum {string} */
+            kind: "receipt" | "form-attachment";
+            /** @example bank-slip.jpg */
+            filename: string;
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+        };
+        ConfirmPublicUploadDto: {
+            assetId: string;
+        };
+        InitPublicReceiptUploadDto: {
+            /** @example bank-slip.jpg */
+            filename: string;
+            /**
+             * @example image/jpeg
+             * @enum {string}
+             */
+            contentType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+        };
+        ConfirmPublicReceiptUploadDto: {
+            assetId: string;
+            /** @example CB-8849201 */
+            bankReference?: string;
+            /** @example 2026-08-14 */
+            transferDate?: string;
+        };
+        CreateAdminRegistrationDto: {
+            packageId: string;
+            leadId?: string;
+            assignedWorkerId?: string;
+            fullName: string;
+            businessName?: string;
+            designation?: string;
+            awardCategory?: string;
+            phone: string;
+            whatsappNumber?: string;
+            email?: string;
+            address: string;
+            city?: string;
+            nicOrPassport?: string;
+            /** @default 1 */
+            guestCount: number;
+            notes?: string;
+            /**
+             * @default BANK_TRANSFER
+             * @enum {string}
+             */
+            paymentMethod: "PAYHERE" | "BANK_TRANSFER" | "CASH";
+            /** @description Optional already-uploaded FileAsset id for a bank receipt */
+            receiptFileId?: string;
+            bankReference?: string;
+            transferDate?: string;
+        };
+        UpdateRegistrationDto: {
+            fullName?: string;
+            businessName?: string;
+            designation?: string;
+            awardCategory?: string;
+            phone?: string;
+            whatsappNumber?: string;
+            email?: string;
+            address?: string;
+            city?: string;
+            guestCount?: number;
+            notes?: string;
+            /** @enum {string} */
+            registrationStatus?: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "ATTENDED";
+            assignedWorkerId?: string;
         };
     };
     responses: never;
@@ -1166,7 +1995,7 @@ export interface operations {
                 order?: "asc" | "desc";
                 /** @description Case-insensitive match on username or email */
                 search?: string;
-                role?: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER";
+                role?: "SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER";
             };
             header?: never;
             path?: never;
@@ -1196,6 +2025,23 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffController_listWorkers_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1264,6 +2110,29 @@ export interface operations {
             };
         };
     };
+    StaffController_updateWorkerProfile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkerProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AuditController_list_v1: {
         parameters: {
             query?: {
@@ -1276,7 +2145,7 @@ export interface operations {
                 /** @description Inclusive upper bound on createdAt; a date-only value covers the whole day */
                 to?: string;
                 /** @description Filter to events by an actor who currently holds this role */
-                role?: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER";
+                role?: "SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER";
             };
             header?: never;
             path?: never;
@@ -1304,7 +2173,7 @@ export interface operations {
                 /** @description Inclusive upper bound on createdAt; a date-only value covers the whole day */
                 to?: string;
                 /** @description Filter to events by an actor who currently holds this role */
-                role?: "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER";
+                role?: "SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER";
             };
             header?: never;
             path?: never;
@@ -1440,53 +2309,16 @@ export interface operations {
             };
         };
     };
-    ItemsController_list_v1: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                sortBy?: string;
-                order?: "asc" | "desc";
-                /** @description Free-text match on the title */
-                q?: string;
-                /** @description Admin list only — filter by draft/published */
-                published?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A page of published items. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ItemsController_findOne_v1: {
+    PublicCeremonyController_getActive_v1: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                slug: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The item. */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No published item with that slug. */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1494,18 +2326,9 @@ export interface operations {
             };
         };
     };
-    AdminItemsController_list_v1: {
+    AdminCeremoniesController_listCeremonies_v1: {
         parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                sortBy?: string;
-                order?: "asc" | "desc";
-                /** @description Free-text match on the title */
-                q?: string;
-                /** @description Admin list only — filter by draft/published */
-                published?: boolean;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -1520,7 +2343,7 @@ export interface operations {
             };
         };
     };
-    AdminItemsController_create_v1: {
+    AdminCeremoniesController_createCeremony_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1529,19 +2352,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateItemDto"];
+                "application/json": components["schemas"]["CreateCeremonyDto"];
             };
         };
         responses: {
-            /** @description Item created. */
             201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description An item with that slug already exists. */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1549,7 +2364,7 @@ export interface operations {
             };
         };
     };
-    AdminItemsController_findOne_v1: {
+    AdminCeremoniesController_getCeremony_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1568,7 +2383,70 @@ export interface operations {
             };
         };
     };
-    AdminItemsController_remove_v1: {
+    AdminCeremoniesController_updateCeremony_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCeremonyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_listPackages_v1: {
+        parameters: {
+            query: {
+                ceremonyId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_createPackage_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePackageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_deletePackage_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1579,7 +2457,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Item deleted. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1588,7 +2465,7 @@ export interface operations {
             };
         };
     };
-    AdminItemsController_update_v1: {
+    AdminCeremoniesController_updatePackage_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1599,9 +2476,806 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateItemDto"];
+                "application/json": components["schemas"]["UpdatePackageDto"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_listBankAccounts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_createBankAccount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBankAccountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_deleteBankAccount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_updateBankAccount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBankAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_getPaymentSettingsStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_listFormFields_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ceremonyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_createFormField_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ceremonyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFormFieldDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_deleteFormField_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_updateFormField_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFormFieldDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCeremoniesController_reorderFormFields_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ceremonyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderFormFieldsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicLeadsController_getPrefill_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sortBy?: string;
+                order?: "asc" | "desc";
+                q?: string;
+                ceremonyId?: string;
+                assignedWorkerId?: string;
+                status?: "NEW" | "CONTACTED" | "NEED_CALLBACK" | "INTERESTED" | "FORM_SENT" | "REGISTERED" | "PAID" | "NOT_INTERESTED" | "NO_ANSWER";
+                followUpFilter?: "overdue" | "today" | "due" | "callback" | "unregistered" | "converted";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_checkDuplicate_v1: {
+        parameters: {
+            query: {
+                phone: string;
+                ceremonyId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_exportCsv_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sortBy?: string;
+                order?: "asc" | "desc";
+                q?: string;
+                ceremonyId?: string;
+                assignedWorkerId?: string;
+                status?: "NEW" | "CONTACTED" | "NEED_CALLBACK" | "INTERESTED" | "FORM_SENT" | "REGISTERED" | "PAID" | "NOT_INTERESTED" | "NO_ANSWER";
+                followUpFilter?: "overdue" | "today" | "due" | "callback" | "unregistered" | "converted";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_findOne_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminLeadsController_addActivity_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddLeadActivityDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicPaymentsController_initiatePayHere_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicPaymentsController_notifyPayHere_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sortBy?: string;
+                order?: "asc" | "desc";
+                status?: "INITIATED" | "PENDING_VERIFICATION" | "SUCCEEDED" | "REJECTED" | "FAILED" | "CANCELLED";
+                method?: "PAYHERE" | "BANK_TRANSFER" | "CASH";
+                ceremonyId?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminPaymentsController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectPaymentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePublicRegistrationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_initFormUpload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitPublicUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_confirmFormUpload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPublicUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_getStatus_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_initReceiptUpload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InitPublicReceiptUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicRegistrationsController_confirmReceiptUpload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPublicReceiptUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sortBy?: string;
+                order?: "asc" | "desc";
+                q?: string;
+                ceremonyId?: string;
+                packageId?: string;
+                assignedWorkerId?: string;
+                paymentMethod?: "PAYHERE" | "BANK_TRANSFER" | "CASH";
+                paymentStatus?: "UNPAID" | "RECEIPT_UPLOADED" | "VERIFIED" | "PAID_ONLINE" | "REJECTED" | "REFUNDED";
+                registrationStatus?: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "ATTENDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAdminRegistrationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_exportCsv_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                sortBy?: string;
+                order?: "asc" | "desc";
+                q?: string;
+                ceremonyId?: string;
+                packageId?: string;
+                assignedWorkerId?: string;
+                paymentMethod?: "PAYHERE" | "BANK_TRANSFER" | "CASH";
+                paymentStatus?: "UNPAID" | "RECEIPT_UPLOADED" | "VERIFIED" | "PAID_ONLINE" | "REJECTED" | "REFUNDED";
+                registrationStatus?: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" | "ATTENDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_findOne_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRegistrationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegistrationsController_attachReceipt_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPublicReceiptUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DashboardController_getSummary_v1: {
+        parameters: {
+            query: {
+                ceremonyId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

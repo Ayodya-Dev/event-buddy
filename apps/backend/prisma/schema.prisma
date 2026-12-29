@@ -1,8 +1,5 @@
-// Groundwork — the boilerplate schema.
-//
-// Nine models: the identity/RBAC core (User, Account, AuthSession,
-// PasswordResetToken, UserRole, Role), the audit log, the file-asset registry,
-// and Item — the example feature. Copy Item (and src/items) to start a real one.
+// Royal Business Excellence Award — Prisma Schema
+// PostgreSQL + Prisma 7
 
 generator client {
   provider = "prisma-client-js"
@@ -13,27 +10,27 @@ datasource db {
 }
 
 model User {
-  id                  String               @id @default(cuid())
-  email               String               @unique
-  username            String
-  avatar              String?
-  password            String?
-  emailVerifiedAt     DateTime?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  /// Consecutive failed logins, reset to 0 on any success. Feeds the lockout in
-  /// AuthService.login — the part that bounds guesses when an attacker rotates
-  /// IPs and so gets a fresh bucket from the per-(IP, email) rate limit.
-  failedLoginAttempts Int                  @default(0)
-  lockedUntil         DateTime?
-  roles               UserRole[]
-  accounts            Account[]
-  sessions            AuthSession[]
-  passwordResetTokens PasswordResetToken[]
+  id                    String               @id @default(cuid())
+  email                 String               @unique
+  username              String
+  avatar                String?
+  password              String?
+  emailVerifiedAt       DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  failedLoginAttempts   Int                  @default(0)
+  lockedUntil           DateTime?
+  roles                 UserRole[]
+  accounts              Account[]
+  sessions              AuthSession[]
+  passwordResetTokens   PasswordResetToken[]
+  workerProfile         WorkerProfile?
+  assignedLeads         Lead[]               @relation("LeadAssignedWorker")
+  leadActivities        LeadActivity[]
+  assignedRegistrations Registration[]       @relation("RegistrationAssignedWorker")
+  reviewedPayments      Payment[]            @relation("PaymentReviewer")
 }
 
-/// A linked OAuth identity (e.g. Google). The backend owns provider linking;
-/// the Next.js apps only run the redirect dance and exchange the profile here.
 model Account {
   id                String   @id @default(cuid())
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -77,10 +74,7 @@ model PasswordResetToken {
 }
 
 model UserRole {
-  id String @id @default(cuid())
-  /// Cascades, like every other row hanging off a User. Without it a User can
-  /// never be deleted — registration grants the USER role immediately, so every
-  /// account has at least one of these and user.delete() fails on the foreign key.
+  id     String @id @default(cuid())
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String
   role   Role
@@ -92,6 +86,7 @@ model UserRole {
 enum Role {
   SUPER_ADMIN
   ADMIN
+  WORKER
   EDITOR
   VIEWER
   USER
@@ -130,18 +125,279 @@ model FileAsset {
   @@index([status])
 }
 
-/// The example feature. Copy this model and src/items/ to start a real feature,
-/// then delete both. Nothing else in the schema depends on it.
-model Item {
-  id           String    @id @default(cuid())
-  title        String
-  slug         String    @unique
-  description  String?
-  published    Boolean   @default(false)
-  imageFileIds String[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
+model WorkerProfile {
+  id             String   @id @default(cuid())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String   @unique
+  displayName    String
+  whatsappNumber String
+  referralCode   String   @unique
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
 
-  @@index([published])
+model Ceremony {
+  id               String              @id @default(cuid())
+  name             String
+  slug             String              @unique
+  tagline          String?
+  description      String?
+  eventDate        DateTime?
+  venue            String?
+  isActive         Boolean             @default(false)
+  registrationOpen Boolean             @default(true)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  deletedAt        DateTime?
+  packages         AwardPackage[]
+  formFields       CeremonyFormField[]
+  leads            Lead[]
+  registrations    Registration[]
+
+  @@index([isActive])
+}
+
+enum FormFieldType {
+  SHORT_TEXT
+  LONG_TEXT
+  NUMBER
+  SELECT
+  RADIO
+  CHECKBOX
+  DATE
+  FILE
+}
+
+model CeremonyFormField {
+  id          String        @id @default(cuid())
+  ceremony    Ceremony      @relation(fields: [ceremonyId], references: [id], onDelete: Cascade)
+  ceremonyId  String
+  key         String
+  label       String
+  labelSi     String?
+  helpText    String?
+  helpTextSi  String?
+  type        FormFieldType @default(SHORT_TEXT)
+  /// Array of { label: string; labelSi?: string } for SELECT / RADIO / CHECKBOX
+  options     Json?
+  required    Boolean       @default(false)
+  isActive    Boolean       @default(true)
+  sortOrder   Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([ceremonyId, key])
+  @@index([ceremonyId, isActive, sortOrder])
+}
+
+model AwardPackage {
+  id              String         @id @default(cuid())
+  ceremony        Ceremony       @relation(fields: [ceremonyId], references: [id], onDelete: Cascade)
+  ceremonyId      String
+  name            String
+  slug            String
+  description     String?
+  /// Price in LKR minor units (cents), e.g. LKR 25,000.00 = 2500000
+  priceCents      Int
+  currency        String         @default("LKR")
+  features        String[]
+  maxGuests       Int            @default(1)
+  sortOrder       Int            @default(0)
+  isActive        Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+  interestedLeads Lead[]
+  registrations   Registration[]
+
+  @@unique([ceremonyId, slug])
+  @@index([ceremonyId, isActive])
+}
+
+model BankAccount {
+  id            String   @id @default(cuid())
+  bankName      String
+  branchName    String?
+  accountName   String
+  accountNumber String
+  swiftCode     String?
+  instructions  String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+enum LeadSource {
+  FACEBOOK_AD
+  WHATSAPP_DIRECT
+  REFERRAL
+  WEBSITE
+  WALK_IN
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  NEED_CALLBACK
+  INTERESTED
+  FORM_SENT
+  REGISTERED
+  PAID
+  NOT_INTERESTED
+  NO_ANSWER
+}
+
+enum LeadActivityType {
+  NOTE
+  CALL
+  WHATSAPP
+  STATUS_CHANGE
+}
+
+model Lead {
+  id                  String         @id @default(cuid())
+  ceremony            Ceremony       @relation(fields: [ceremonyId], references: [id], onDelete: Restrict)
+  ceremonyId          String
+  assignedWorker      User           @relation("LeadAssignedWorker", fields: [assignedWorkerId], references: [id], onDelete: Restrict)
+  assignedWorkerId    String
+  fullName            String
+  phone               String
+  phoneNormalized     String
+  whatsappNumber      String?
+  businessName        String?
+  address             String?
+  source              LeadSource     @default(FACEBOOK_AD)
+  status              LeadStatus     @default(NEW)
+  interestedPackage   AwardPackage?  @relation(fields: [interestedPackageId], references: [id], onDelete: SetNull)
+  interestedPackageId String?
+  nextFollowUpAt      DateTime?
+  lastContactedAt     DateTime?
+  notes               String?
+  publicToken         String         @unique @default(cuid())
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  deletedAt           DateTime?
+  activities          LeadActivity[]
+  registration        Registration?
+
+  @@index([ceremonyId, phoneNormalized])
+  @@index([assignedWorkerId, status])
+  @@index([nextFollowUpAt])
+}
+
+model LeadActivity {
+  id        String           @id @default(cuid())
+  lead      Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId    String
+  actor     User             @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  actorId   String
+  type      LeadActivityType @default(NOTE)
+  note      String
+  createdAt DateTime         @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+enum PaymentMethod {
+  PAYHERE
+  BANK_TRANSFER
+  CASH
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING_VERIFICATION
+  SUCCEEDED
+  REJECTED
+  FAILED
+  CANCELLED
+}
+
+enum RegistrationPaymentStatus {
+  UNPAID
+  RECEIPT_UPLOADED
+  VERIFIED
+  PAID_ONLINE
+  REJECTED
+  REFUNDED
+}
+
+enum RegistrationStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+}
+
+model Registration {
+  id                 String                    @id @default(cuid())
+  referenceCode      String                    @unique
+  ceremony           Ceremony                  @relation(fields: [ceremonyId], references: [id], onDelete: Restrict)
+  ceremonyId         String
+  package            AwardPackage              @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  packageId          String
+  lead               Lead?                     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  leadId             String?                   @unique
+  assignedWorker     User?                     @relation("RegistrationAssignedWorker", fields: [assignedWorkerId], references: [id], onDelete: SetNull)
+  assignedWorkerId   String?
+  fullName           String
+  businessName       String?
+  designation        String?
+  awardCategory      String?
+  phone              String
+  phoneNormalized    String
+  whatsappNumber     String?
+  email              String?
+  address            String
+  city               String?
+  nicOrPassport      String?
+  guestCount         Int                       @default(1)
+  notes              String?
+  /// Answers to CeremonyFormField custom questions keyed by field.key
+  customAnswers      Json?
+  packagePriceCents  Int
+  currency           String                    @default("LKR")
+  paymentMethod      PaymentMethod
+  paymentStatus      RegistrationPaymentStatus @default(UNPAID)
+  registrationStatus RegistrationStatus        @default(PENDING_PAYMENT)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  deletedAt          DateTime?
+  payments           Payment[]
+
+  @@index([ceremonyId, paymentStatus])
+  @@index([assignedWorkerId])
+  @@index([phoneNormalized])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  registration      Registration  @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  registrationId    String
+  method            PaymentMethod
+  amountCents       Int
+  currency          String        @default("LKR")
+  status            PaymentStatus @default(INITIATED)
+  receiptFileId     String?
+  bankReference     String?
+  transferDate      DateTime?
+  reviewedBy        User?         @relation("PaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedById      String?
+  reviewedAt        DateTime?
+  rejectionReason   String?
+  gatewayOrderId    String?       @unique
+  gatewayPaymentId  String?
+  gatewayStatusCode String?
+  gatewayPayload    Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([registrationId])
+  @@index([status])
+  @@index([receiptFileId])
 }

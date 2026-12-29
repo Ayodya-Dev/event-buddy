@@ -11,8 +11,8 @@ const fontSans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s — Admin" },
-  description: "Groundwork admin console",
+  title: { default: "Operations Console", template: "%s — Royal Business Excellence Award" },
+  description: "Royal Business Excellence Award — CRM, Registrations & Payment Operations Console",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

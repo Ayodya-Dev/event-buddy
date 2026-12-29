@@ -14,13 +14,16 @@ import type { Role } from "@/lib/permissions";
 import { RoleCheckboxes } from "./role-checkboxes";
 import { createStaff } from "./api";
 
-const ROLES = ["SUPER_ADMIN", "ADMIN", "EDITOR", "VIEWER", "USER"] as const;
+const ROLES = ["SUPER_ADMIN", "ADMIN", "WORKER", "EDITOR", "VIEWER", "USER"] as const;
 
 const schema = z.object({
   email: z.email("Enter a valid email address"),
   username: z.string().min(2, "Name is too short").max(100),
   password: z.string().min(8, "Use at least 8 characters"),
   roles: z.array(z.enum(ROLES)).min(1, "Pick at least one role"),
+  workerDisplayName: z.string().max(120).optional(),
+  whatsappNumber: z.string().max(40).optional(),
+  referralCode: z.string().max(40).optional(),
 });
 
 type Values = z.infer<typeof schema>;
@@ -31,12 +34,31 @@ export function StaffForm() {
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", username: "", password: "", roles: ["VIEWER"] },
+    defaultValues: {
+      email: "",
+      username: "",
+      password: "",
+      roles: ["WORKER"],
+      workerDisplayName: "",
+      whatsappNumber: "",
+      referralCode: "",
+    },
   });
+
+  const selectedRoles = form.watch("roles");
+  const isWorker = selectedRoles.includes("WORKER");
 
   async function onSubmit(values: Values) {
     try {
-      await createStaff({ ...values, roles: values.roles as Role[] });
+      await createStaff({
+        email: values.email,
+        username: values.username,
+        password: values.password,
+        roles: values.roles as Role[],
+        workerDisplayName: values.workerDisplayName?.trim() || undefined,
+        whatsappNumber: values.whatsappNumber?.trim() || undefined,
+        referralCode: values.referralCode?.trim() || undefined,
+      });
       toast.success(`Added ${values.username}`);
       await qc.invalidateQueries({ queryKey: ["staff"] });
       router.push("/staff");
@@ -81,9 +103,6 @@ export function StaffForm() {
           aria-invalid={!!form.formState.errors.password}
         />
         <FieldError>{form.formState.errors.password?.message}</FieldError>
-        <p className="text-xs text-muted-foreground">
-          They can change it from their account page once they sign in.
-        </p>
       </Field>
 
       <Field>
@@ -101,6 +120,36 @@ export function StaffForm() {
         />
         <FieldError>{form.formState.errors.roles?.message}</FieldError>
       </Field>
+
+      {isWorker ? (
+        <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+          <p className="text-sm font-medium">WhatsApp Worker Profile</p>
+          <Field>
+            <FieldLabel htmlFor="workerDisplayName">Desk Name (Optional)</FieldLabel>
+            <Input
+              id="workerDisplayName"
+              placeholder="e.g. WhatsApp Desk 4"
+              {...form.register("workerDisplayName")}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="whatsappNumber">WhatsApp Number</FieldLabel>
+            <Input
+              id="whatsappNumber"
+              placeholder="0771000004"
+              {...form.register("whatsappNumber")}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="referralCode">Referral Code (e.g. w4)</FieldLabel>
+            <Input
+              id="referralCode"
+              placeholder="w4"
+              {...form.register("referralCode")}
+            />
+          </Field>
+        </div>
+      ) : null}
 
       <div className="flex gap-3">
         <Button type="submit" disabled={form.formState.isSubmitting}>

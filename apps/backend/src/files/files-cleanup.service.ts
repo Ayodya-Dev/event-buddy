@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { FilesRepository } from './files.repository';
 import { StorageService } from './storage.service';
@@ -38,12 +39,9 @@ export class FilesCleanupService {
 
   /**
    * Delete FileAssets that no live entity references and that are older than the
-   * TTL. An asset is referenced when its id appears in a (non-deleted) Item's
-   * `imageFileIds`. Covers both PENDING (upload started, never confirmed) and
-   * READY (confirmed but never attached to a saved entity) assets. Idempotent.
-   *
-   * When you add a model that holds file ids, add it to referencedIds() below —
-   * otherwise this sweep will happily delete assets that model is still using.
+   * TTL. An asset is referenced when its id appears in a Payment's `receiptFileId`.
+   * Covers both PENDING (upload started, never confirmed) and READY (confirmed
+   * but never attached to a saved entity) assets. Idempotent.
    */
   async sweepOrphans(): Promise<SweepResult> {
     const cutoff = new Date(Date.now() - this.ttlHours() * 60 * 60 * 1000);
@@ -61,7 +59,6 @@ export class FilesCleanupService {
       try {
         await this.storage.deleteObject(orphan.key);
       } catch (err) {
-        // A storage hiccup must not block the row cleanup; log and continue.
         this.logger.error(
           `Failed to delete storage object ${orphan.key} for orphan ${orphan.id}: ${
             err instanceof Error ? err.message : String(err)
@@ -86,14 +83,36 @@ export class FilesCleanupService {
     const referenced = new Set<string>();
     const candidateSet = new Set(candidateIds);
 
-    const items = await this.prisma.item.findMany({
-      where: { deletedAt: null, imageFileIds: { hasSome: candidateIds } },
-      select: { imageFileIds: true },
-    });
+    const [payments, regs] = await Promise.all([
+      this.prisma.payment.findMany({
+        where: {
+          receiptFileId: { in: candidateIds },
+          registration: { deletedAt: null },
+        },
+        select: { receiptFileId: true },
+      }),
+      this.prisma.registration?.findMany
+        ? this.prisma.registration.findMany({
+            where: { deletedAt: null, customAnswers: { not: Prisma.DbNull } },
+            select: { customAnswers: true },
+          })
+        : Promise.resolve([]),
+    ]);
 
-    for (const item of items) {
-      for (const id of item.imageFileIds) {
-        if (candidateSet.has(id)) referenced.add(id);
+    for (const payment of payments) {
+      if (payment.receiptFileId && candidateSet.has(payment.receiptFileId)) {
+        referenced.add(payment.receiptFileId);
+      }
+    }
+
+    for (const reg of regs) {
+      const answers = reg.customAnswers;
+      if (answers && typeof answers === 'object' && !Array.isArray(answers)) {
+        for (const val of Object.values(answers as Record<string, unknown>)) {
+          if (typeof val === 'string' && candidateSet.has(val)) {
+            referenced.add(val);
+          }
+        }
       }
     }
 

@@ -13,6 +13,7 @@ const user = (over: Record<string, unknown> = {}) => ({
   username: 'Jan',
   createdAt: new Date('2026-01-01'),
   roles: [{ role: Role.EDITOR }],
+  workerProfile: null,
   ...over,
 });
 
@@ -21,8 +22,11 @@ const makeRepo = () =>
     create: jest.fn(async () => user()),
     findById: jest.fn(async () => user()),
     findManyStaff: jest.fn(async () => [user()]),
+    findWorkers: jest.fn(async () => []),
     countStaff: jest.fn(async () => 1),
     replaceRoles: jest.fn(async () => user({ roles: [{ role: Role.ADMIN }] })),
+    upsertWorkerProfile: jest.fn(async () => user()),
+    referralCodeExists: jest.fn(async () => false),
     deactivate: jest.fn(async () => undefined),
     existsByEmail: jest.fn(async () => false),
     countHoldersOfRole: jest.fn(async () => 2),

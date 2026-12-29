@@ -2,7 +2,6 @@ import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { describe, it, expect, jest } from '@jest/globals';
 import { PermissionsGuard } from './permissions.guard';
-import { PERMISSIONS_KEY } from './decorators/require-permissions.decorator';
 import { Permission } from '../types/permission.enum';
 import { Role } from '../types/role.enum';
 
@@ -27,23 +26,25 @@ describe('PermissionsGuard', () => {
     expect(make([Role.SUPER_ADMIN], [Permission.STAFF_WRITE])).toBe(true);
   });
 
-  it('allows EDITOR to write items', () => {
-    expect(make([Role.EDITOR], [Permission.ITEMS_WRITE])).toBe(true);
+  it('allows WORKER to write leads but not verify payments', () => {
+    expect(make([Role.WORKER], [Permission.LEADS_WRITE])).toBe(true);
+    expect(make([Role.WORKER], [Permission.PAYMENTS_VERIFY])).toBe(false);
   });
 
-  it('denies VIEWER from writing items', () => {
-    expect(make([Role.VIEWER], [Permission.ITEMS_WRITE])).toBe(false);
-  });
-
-  it('denies ADMIN from writing staff — that is SUPER_ADMIN only', () => {
+  it('allows ADMIN to verify payments but not write staff', () => {
+    expect(make([Role.ADMIN], [Permission.PAYMENTS_VERIFY])).toBe(true);
     expect(make([Role.ADMIN], [Permission.STAFF_WRITE])).toBe(false);
   });
 
+  it('denies VIEWER from writing ceremonies', () => {
+    expect(make([Role.VIEWER], [Permission.CEREMONIES_WRITE])).toBe(false);
+  });
+
   it('denies USER any admin permission', () => {
-    expect(make([Role.USER], [Permission.ITEMS_READ])).toBe(false);
+    expect(make([Role.USER], [Permission.LEADS_READ])).toBe(false);
   });
 
   it('denies when user has no roles', () => {
-    expect(make([], [Permission.ITEMS_READ])).toBe(false);
+    expect(make([], [Permission.LEADS_READ])).toBe(false);
   });
 });

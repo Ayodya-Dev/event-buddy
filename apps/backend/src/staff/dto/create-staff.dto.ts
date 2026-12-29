@@ -1,21 +1,24 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayNotEmpty,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 import { Role } from '../../types/role.enum';
 
 export class CreateStaffDto {
-  @ApiProperty({ example: 'staff@acme.example' })
+  @ApiProperty({ example: 'worker4@rbea.lk' })
   @IsEmail()
   email: string;
 
-  @ApiProperty({ example: 'Jane Agent' })
+  @ApiProperty({ example: 'Nimal Silva' })
   @IsString()
   @IsNotEmpty()
   username: string;
@@ -25,9 +28,52 @@ export class CreateStaffDto {
   @MinLength(8)
   password: string;
 
-  @ApiProperty({ enum: Role, isArray: true, example: [Role.EDITOR] })
+  @ApiProperty({ enum: Role, isArray: true, example: [Role.WORKER] })
   @IsArray()
   @ArrayNotEmpty()
   @IsEnum(Role, { each: true })
   roles: Role[];
+
+  @ApiPropertyOptional({ example: 'WhatsApp Desk 4' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  workerDisplayName?: string;
+
+  @ApiPropertyOptional({ example: '+94771000004' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  whatsappNumber?: string;
+
+  @ApiPropertyOptional({ example: 'w4' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  referralCode?: string;
+}
+
+export class UpdateWorkerProfileDto {
+  @ApiProperty({ example: 'WhatsApp Desk 1' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  displayName: string;
+
+  @ApiProperty({ example: '+94771000001' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(40)
+  whatsappNumber: string;
+
+  @ApiProperty({ example: 'w1' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(40)
+  referralCode: string;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }

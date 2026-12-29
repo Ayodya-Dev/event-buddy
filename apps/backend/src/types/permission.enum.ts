@@ -1,15 +1,26 @@
 import { Role } from './role.enum';
 
 /**
- * The permission vocabulary every feature guards against. `ITEMS_*` belongs to
- * the example feature — rename it alongside src/items when you build a real one,
- * and add a pair per resource.
+ * The permission vocabulary every feature guards against.
+ * Mirror any changes to `apps/admin/lib/permissions.ts`.
  */
 export enum Permission {
   STAFF_READ = 'STAFF_READ',
   STAFF_WRITE = 'STAFF_WRITE',
-  ITEMS_READ = 'ITEMS_READ',
-  ITEMS_WRITE = 'ITEMS_WRITE',
+  CEREMONIES_READ = 'CEREMONIES_READ',
+  CEREMONIES_WRITE = 'CEREMONIES_WRITE',
+  PACKAGES_READ = 'PACKAGES_READ',
+  PACKAGES_WRITE = 'PACKAGES_WRITE',
+  LEADS_READ = 'LEADS_READ',
+  LEADS_WRITE = 'LEADS_WRITE',
+  LEADS_READ_ALL = 'LEADS_READ_ALL',
+  REGISTRATIONS_READ = 'REGISTRATIONS_READ',
+  REGISTRATIONS_WRITE = 'REGISTRATIONS_WRITE',
+  REGISTRATIONS_READ_ALL = 'REGISTRATIONS_READ_ALL',
+  PAYMENTS_READ = 'PAYMENTS_READ',
+  PAYMENTS_VERIFY = 'PAYMENTS_VERIFY',
+  SETTINGS_READ = 'SETTINGS_READ',
+  SETTINGS_WRITE = 'SETTINGS_WRITE',
   ASSETS_READ = 'ASSETS_READ',
   ASSETS_WRITE = 'ASSETS_WRITE',
   AUDIT_READ = 'AUDIT_READ',
@@ -21,19 +32,54 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   [Role.SUPER_ADMIN]: ALL_PERMISSIONS,
   [Role.ADMIN]: [
     Permission.STAFF_READ,
-    Permission.ITEMS_READ,
-    Permission.ITEMS_WRITE,
+    Permission.CEREMONIES_READ,
+    Permission.CEREMONIES_WRITE,
+    Permission.PACKAGES_READ,
+    Permission.PACKAGES_WRITE,
+    Permission.LEADS_READ,
+    Permission.LEADS_WRITE,
+    Permission.LEADS_READ_ALL,
+    Permission.REGISTRATIONS_READ,
+    Permission.REGISTRATIONS_WRITE,
+    Permission.REGISTRATIONS_READ_ALL,
+    Permission.PAYMENTS_READ,
+    Permission.PAYMENTS_VERIFY,
+    Permission.SETTINGS_READ,
+    Permission.SETTINGS_WRITE,
     Permission.ASSETS_READ,
     Permission.ASSETS_WRITE,
     Permission.AUDIT_READ,
   ],
-  [Role.EDITOR]: [
-    Permission.ITEMS_READ,
-    Permission.ITEMS_WRITE,
+  [Role.WORKER]: [
+    Permission.CEREMONIES_READ,
+    Permission.PACKAGES_READ,
+    Permission.LEADS_READ,
+    Permission.LEADS_WRITE,
+    Permission.REGISTRATIONS_READ,
+    Permission.REGISTRATIONS_WRITE,
+    Permission.PAYMENTS_READ,
     Permission.ASSETS_READ,
     Permission.ASSETS_WRITE,
   ],
-  [Role.VIEWER]: [Permission.ITEMS_READ, Permission.ASSETS_READ],
+  [Role.EDITOR]: [
+    Permission.CEREMONIES_READ,
+    Permission.CEREMONIES_WRITE,
+    Permission.PACKAGES_READ,
+    Permission.PACKAGES_WRITE,
+    Permission.ASSETS_READ,
+    Permission.ASSETS_WRITE,
+  ],
+  [Role.VIEWER]: [
+    Permission.CEREMONIES_READ,
+    Permission.PACKAGES_READ,
+    Permission.LEADS_READ,
+    Permission.LEADS_READ_ALL,
+    Permission.REGISTRATIONS_READ,
+    Permission.REGISTRATIONS_READ_ALL,
+    Permission.PAYMENTS_READ,
+    Permission.SETTINGS_READ,
+    Permission.ASSETS_READ,
+  ],
   // A self-registered end user. Deliberately empty: the admin console is not for them.
   [Role.USER]: [],
 };

@@ -12,9 +12,13 @@ import { UsersModule } from './users/users.module';
 import { StaffModule } from './staff/staff.module';
 import { AuditModule } from './audit/audit.module';
 import { FilesModule } from './files/files.module';
-import { ItemsModule } from './items/items.module';
 import { MailModule } from './mail/mail.module';
 import { CryptoModule } from './common/crypto/crypto.module';
+import { CeremoniesModule } from './ceremonies/ceremonies.module';
+import { LeadsModule } from './leads/leads.module';
+import { PaymentsModule } from './payments/payments.module';
+import { RegistrationsModule } from './registrations/registrations.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { validationSchema } from './config/env.validation';
 import { throttlers } from './auth/throttle.config';
 
@@ -32,14 +36,15 @@ import { throttlers } from './auth/throttle.config';
     StaffModule,
     AuditModule,
     FilesModule,
-    ItemsModule,
+    CeremoniesModule,
+    LeadsModule,
+    PaymentsModule,
+    RegistrationsModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
-    // Without this the ThrottlerModule above is inert: nothing reads its config
-    // and every @Throttle() in the codebase is decorative. It has to be a global
-    // guard for the rate limits to exist at all.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })

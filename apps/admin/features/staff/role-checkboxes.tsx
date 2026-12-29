@@ -4,16 +4,12 @@ import { useId } from "react";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import type { Role } from "@/lib/permissions";
 
-/**
- * USER is deliberately absent. It is the role a self-registered account gets and
- * carries no permissions at all, so granting it from the staff screen would look
- * like access while conferring none.
- */
 export const ASSIGNABLE_ROLES: { role: Role; description: string }[] = [
-  { role: "SUPER_ADMIN", description: "Everything, including managing staff" },
-  { role: "ADMIN", description: "Everything except granting roles" },
-  { role: "EDITOR", description: "Create and edit content" },
-  { role: "VIEWER", description: "Read-only" },
+  { role: "SUPER_ADMIN", description: "Everything, including managing staff & workers" },
+  { role: "ADMIN", description: "See all workers, approve receipts, manage ceremonies & settings" },
+  { role: "WORKER", description: "WhatsApp coordinator — manages own leads & follow-ups" },
+  { role: "EDITOR", description: "Manage ceremonies & packages" },
+  { role: "VIEWER", description: "Read-only access" },
 ];
 
 export function RoleCheckboxes({
@@ -46,10 +42,6 @@ export function RoleCheckboxes({
               aria-describedby={`${id}-description`}
             />
             <div className="grid gap-0.5 leading-tight">
-              {/* The label carries the role and nothing else, so the accessible
-                  name is exactly "ADMIN" — not "ADMIN Everything except granting
-                  roles", which no assistive tech (and no test) can match cleanly
-                  against its neighbour SUPER_ADMIN. */}
               <label htmlFor={id} className="font-medium">
                 {role}
               </label>

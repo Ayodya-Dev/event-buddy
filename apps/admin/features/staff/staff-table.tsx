@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import {
   Table,
@@ -35,9 +36,11 @@ import { Input } from "@workspace/ui/components/input";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { Pagination } from "@/components/data/pagination";
 import { hasPermission, type Role } from "@/lib/permissions";
+import { getPublicWebUrl } from "@/lib/format";
 import { listStaff, revokeStaffAccess, type StaffMember } from "./api";
 import { ASSIGNABLE_ROLES } from "./role-checkboxes";
 import { EditRolesDialog } from "./edit-roles-dialog";
+import { EditWorkerDialog } from "./edit-worker-dialog";
 
 const ANY_ROLE = "__any__";
 
@@ -49,6 +52,7 @@ export function StaffTable({ roles }: { roles: Role[] }) {
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<string>(ANY_ROLE);
   const [editing, setEditing] = useState<StaffMember | null>(null);
+  const [editingWorker, setEditingWorker] = useState<StaffMember | null>(null);
   const [revoking, setRevoking] = useState<StaffMember | null>(null);
 
   const query = {
@@ -72,12 +76,16 @@ export function StaffTable({ roles }: { roles: Role[] }) {
       toast.success(`Revoked ${member.username}'s access`);
       await qc.invalidateQueries({ queryKey: ["staff"] });
     } catch (err) {
-      // The backend refuses to strand the system without a SUPER_ADMIN, and
-      // refuses to let you revoke your own access. Show it verbatim.
       toast.error(err instanceof Error ? err.message : "Could not revoke that access");
     } finally {
       setRevoking(null);
     }
+  }
+
+  function copyReferralLink(code: string) {
+    const url = `${getPublicWebUrl()}/apply?ref=${encodeURIComponent(code)}`;
+    void navigator.clipboard.writeText(url);
+    toast.success(`Copied referral link: ${url}`);
   }
 
   return (
@@ -96,7 +104,6 @@ export function StaffTable({ roles }: { roles: Role[] }) {
         <Select
           value={role}
           onValueChange={(v) => {
-            // Base UI emits null when the selection is cleared.
             setRole(v ?? ANY_ROLE);
             setPage(1);
           }}
@@ -116,7 +123,7 @@ export function StaffTable({ roles }: { roles: Role[] }) {
 
         {canWrite ? (
           <Button className="ml-auto" render={<Link href="/staff/new" />}>
-            Add staff
+            Add staff / worker
           </Button>
         ) : null}
       </div>
@@ -133,7 +140,7 @@ export function StaffTable({ roles }: { roles: Role[] }) {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Roles</TableHead>
-                <TableHead>Added</TableHead>
+                <TableHead>WhatsApp / Referral</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
@@ -147,7 +154,14 @@ export function StaffTable({ roles }: { roles: Role[] }) {
               ) : (
                 data.items.map((member) => (
                   <TableRow key={member.id}>
-                    <TableCell className="font-medium">{member.username}</TableCell>
+                    <TableCell className="font-medium">
+                      <div>{member.username}</div>
+                      {member.workerProfile ? (
+                        <div className="text-xs text-muted-foreground">
+                          {member.workerProfile.displayName}
+                        </div>
+                      ) : null}
+                    </TableCell>
                     <TableCell className="text-muted-foreground">{member.email}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">
@@ -158,14 +172,40 @@ export function StaffTable({ roles }: { roles: Role[] }) {
                         ))}
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {new Date(member.createdAt).toLocaleDateString()}
+                    <TableCell>
+                      {member.workerProfile ? (
+                        <div className="flex items-center gap-2 text-xs">
+                          <div>
+                            <div className="font-mono">{member.workerProfile.whatsappNumber}</div>
+                            <div className="text-muted-foreground">
+                              ref: <code>{member.workerProfile.referralCode}</code>
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => copyReferralLink(member.workerProfile!.referralCode)}
+                            title="Copy registration referral link"
+                          >
+                            <Copy className="size-3.5" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       {canWrite ? (
                         <div className="flex justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setEditingWorker(member)}
+                          >
+                            WhatsApp
+                          </Button>
                           <Button size="sm" variant="outline" onClick={() => setEditing(member)}>
-                            Edit roles
+                            Roles
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setRevoking(member)}>
                             Revoke
@@ -192,13 +232,22 @@ export function StaffTable({ roles }: { roles: Role[] }) {
         />
       ) : null}
 
+      {editingWorker ? (
+        <EditWorkerDialog
+          key={editingWorker.id}
+          member={editingWorker}
+          open
+          onOpenChange={(open) => !open && setEditingWorker(null)}
+        />
+      ) : null}
+
       <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Revoke {revoking?.username}&apos;s access?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes every role and signs them out everywhere. The account itself remains, so
-              they keep any non-staff access they had. You can grant the roles back later.
+              This removes every role and signs them out everywhere. You can grant the roles back
+              later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

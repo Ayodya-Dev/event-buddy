@@ -18,10 +18,6 @@ export const validationSchema = Joi.object({
 
   JWT_PRIVATE_KEY_PATH: Joi.string().required(),
   JWT_PUBLIC_KEY_PATH: Joi.string().required(),
-  // Whoever holds this can mint a session for ANY email via /v1/auth/exchange.
-  // A default is a convenience in development and a hole in production — the
-  // fallback below is public, sitting in this file in every clone of the
-  // template — so production must set its own, and refuses to boot otherwise.
   AUTH_EXCHANGE_SECRET: Joi.string().when('NODE_ENV', {
     is: 'production',
     then: Joi.string().min(32).required().messages({
@@ -43,7 +39,6 @@ export const validationSchema = Joi.object({
   DATABASE_URL: Joi.string().required(),
   DATA_ENCRYPTION_KEY: Joi.string().required(),
 
-  // `local` writes uploads to disk under LOCAL_STORAGE_DIR and needs no cloud account.
   FILES_DRIVER: Joi.string().valid('local', 's3').optional().default('local'),
   LOCAL_STORAGE_DIR: Joi.string().optional().default('./storage'),
   AWS_REGION: whenS3(Joi.string()),
@@ -52,17 +47,12 @@ export const validationSchema = Joi.object({
   AWS_SECRET_ACCESS_KEY: whenS3(Joi.string()),
   CLOUDFRONT_DOMAIN: whenS3(Joi.string()),
   CLOUDFRONT_KEY_PAIR_ID: whenS3(Joi.string()),
-  // CloudFront signing key: supply EITHER a base64-encoded PEM inline
-  // (CLOUDFRONT_PRIVATE_KEY_B64) or a path to a PEM file (CLOUDFRONT_PRIVATE_KEY_PATH).
   CLOUDFRONT_PRIVATE_KEY_PATH: Joi.string().allow('').optional(),
   CLOUDFRONT_PRIVATE_KEY_B64: Joi.string().allow('').optional(),
   DATA_ENCRYPTION_KMS_KEY_ARN: Joi.string().allow('').optional(),
 
-  // Orphaned-FileAsset sweep: assets referenced by nothing and older than this
-  // many hours are deleted by the daily cron / manual endpoint.
   FILE_ORPHAN_TTL_HOURS: Joi.number().integer().min(1).optional().default(24),
 
-  // MAIL_TRANSPORT=log (default) renders + logs the email — no key, no network.
   MAIL_TRANSPORT: Joi.string().valid('brevo', 'log').optional().default('log'),
   BREVO_API_KEY: Joi.string().when('MAIL_TRANSPORT', {
     is: 'brevo',
@@ -72,9 +62,21 @@ export const validationSchema = Joi.object({
   MAIL_FROM_EMAIL: Joi.string()
     .email()
     .optional()
-    .default('no-reply@example.com'),
-  MAIL_FROM_NAME: Joi.string().optional().default('Groundwork'),
+    .default('no-reply@rbea.lk'),
+  MAIL_FROM_NAME: Joi.string()
+    .optional()
+    .default('Royal Business Excellence Award'),
   APP_WEB_URL: Joi.string().uri().optional().default('http://localhost:3000'),
+  API_PUBLIC_URL: Joi.string()
+    .uri()
+    .optional()
+    .default('http://localhost:9000'),
+
+  // PayHere (Sri Lanka / LKR) — optional so local dev works with Bank Transfer first.
+  PAYHERE_MERCHANT_ID: Joi.string().allow('').optional(),
+  PAYHERE_MERCHANT_SECRET: Joi.string().allow('').optional(),
+  PAYHERE_SANDBOX: Joi.boolean().optional().default(true),
+  PAYHERE_NOTIFY_URL: Joi.string().allow('').optional(),
 
   // Seed admin (bun run db:seed)
   ADMIN_EMAIL: Joi.string().email().optional(),

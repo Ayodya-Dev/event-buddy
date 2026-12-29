@@ -11,14 +11,14 @@ describe('FilesCleanupService', () => {
 
   const asset = (id: string) => ({
     id,
-    key: `public/item/${id}.jpg`,
+    key: `private/receipt/${id}.jpg`,
     status: 'READY',
     createdAt: new Date(0),
   });
 
   beforeEach(() => {
     prisma = {
-      item: { findMany: jest.fn(async () => [] as any[]) },
+      payment: { findMany: jest.fn(async () => [] as any[]) },
     };
     repo = {
       findSweepCandidates: jest.fn(async () => [] as any[]),
@@ -30,30 +30,34 @@ describe('FilesCleanupService', () => {
     svc = new FilesCleanupService(prisma, repo, storage, audit, config);
   });
 
-  it('sweeps an unreferenced, aged asset and spares an item-referenced one', async () => {
+  it('sweeps an unreferenced, aged asset and spares a payment-receipt-referenced one', async () => {
     repo.findSweepCandidates.mockResolvedValue([asset('a'), asset('b')]);
-    prisma.item.findMany.mockResolvedValue([{ imageFileIds: ['b', 'other'] }]);
+    prisma.payment.findMany.mockResolvedValue([{ receiptFileId: 'b' }]);
 
     const res = await svc.sweepOrphans();
 
     expect(res).toEqual({ scanned: 2, swept: 1, sweptIds: ['a'] });
-    expect(storage.deleteObject).toHaveBeenCalledWith('public/item/a.jpg');
-    expect(storage.deleteObject).not.toHaveBeenCalledWith('public/item/b.jpg');
+    expect(storage.deleteObject).toHaveBeenCalledWith('private/receipt/a.jpg');
+    expect(storage.deleteObject).not.toHaveBeenCalledWith(
+      'private/receipt/b.jpg',
+    );
     expect(repo.softDelete).toHaveBeenCalledWith('a');
     expect(repo.softDelete).not.toHaveBeenCalledWith('b');
     expect(audit.record).toHaveBeenCalledTimes(1);
   });
 
-  it('only counts references from live items, not soft-deleted ones', async () => {
+  it('only counts references from payments of live registrations', async () => {
     repo.findSweepCandidates.mockResolvedValue([asset('a')]);
-    prisma.item.findMany.mockResolvedValue([]);
+    prisma.payment.findMany.mockResolvedValue([]);
 
     const res = await svc.sweepOrphans();
 
     expect(res.swept).toBe(1);
-    expect(prisma.item.findMany).toHaveBeenCalledWith(
+    expect(prisma.payment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ deletedAt: null }),
+        where: expect.objectContaining({
+          registration: { deletedAt: null },
+        }),
       }),
     );
   });
@@ -62,7 +66,7 @@ describe('FilesCleanupService', () => {
     const res = await svc.sweepOrphans();
 
     expect(res).toEqual({ scanned: 0, swept: 0, sweptIds: [] });
-    expect(prisma.item.findMany).not.toHaveBeenCalled();
+    expect(prisma.payment.findMany).not.toHaveBeenCalled();
     expect(storage.deleteObject).not.toHaveBeenCalled();
   });
 

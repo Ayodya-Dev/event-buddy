@@ -1,28 +1,47 @@
-export type Role = "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER" | "USER";
+export type Role = "SUPER_ADMIN" | "ADMIN" | "WORKER" | "EDITOR" | "VIEWER" | "USER";
 
 export type Permission =
   | "STAFF_READ"
   | "STAFF_WRITE"
-  | "ITEMS_READ"
-  | "ITEMS_WRITE"
+  | "CEREMONIES_READ"
+  | "CEREMONIES_WRITE"
+  | "PACKAGES_READ"
+  | "PACKAGES_WRITE"
+  | "LEADS_READ"
+  | "LEADS_WRITE"
+  | "LEADS_READ_ALL"
+  | "REGISTRATIONS_READ"
+  | "REGISTRATIONS_WRITE"
+  | "REGISTRATIONS_READ_ALL"
+  | "PAYMENTS_READ"
+  | "PAYMENTS_VERIFY"
+  | "SETTINGS_READ"
+  | "SETTINGS_WRITE"
   | "ASSETS_READ"
   | "ASSETS_WRITE"
   | "AUDIT_READ";
 
 /**
  * MIRROR of the backend's src/types/permission.enum.ts ROLE_PERMISSIONS.
- *
- * This drives UX only — which nav entries and buttons a user sees. The backend
- * remains the sole authority: every call goes through the BFF and is checked by
- * PermissionsGuard server-side, so a tampered client gets a 403, not access.
- *
- * Keep this in sync when the backend map changes.
+ * Drives UX only — the backend enforces every route via PermissionsGuard.
  */
 const ALL: Permission[] = [
   "STAFF_READ",
   "STAFF_WRITE",
-  "ITEMS_READ",
-  "ITEMS_WRITE",
+  "CEREMONIES_READ",
+  "CEREMONIES_WRITE",
+  "PACKAGES_READ",
+  "PACKAGES_WRITE",
+  "LEADS_READ",
+  "LEADS_WRITE",
+  "LEADS_READ_ALL",
+  "REGISTRATIONS_READ",
+  "REGISTRATIONS_WRITE",
+  "REGISTRATIONS_READ_ALL",
+  "PAYMENTS_READ",
+  "PAYMENTS_VERIFY",
+  "SETTINGS_READ",
+  "SETTINGS_WRITE",
   "ASSETS_READ",
   "ASSETS_WRITE",
   "AUDIT_READ",
@@ -30,10 +49,56 @@ const ALL: Permission[] = [
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   SUPER_ADMIN: ALL,
-  ADMIN: ["STAFF_READ", "ITEMS_READ", "ITEMS_WRITE", "ASSETS_READ", "ASSETS_WRITE", "AUDIT_READ"],
-  EDITOR: ["ITEMS_READ", "ITEMS_WRITE", "ASSETS_READ", "ASSETS_WRITE"],
-  VIEWER: ["ITEMS_READ", "ASSETS_READ"],
-  // A self-registered end user. No admin surface at all.
+  ADMIN: [
+    "STAFF_READ",
+    "CEREMONIES_READ",
+    "CEREMONIES_WRITE",
+    "PACKAGES_READ",
+    "PACKAGES_WRITE",
+    "LEADS_READ",
+    "LEADS_WRITE",
+    "LEADS_READ_ALL",
+    "REGISTRATIONS_READ",
+    "REGISTRATIONS_WRITE",
+    "REGISTRATIONS_READ_ALL",
+    "PAYMENTS_READ",
+    "PAYMENTS_VERIFY",
+    "SETTINGS_READ",
+    "SETTINGS_WRITE",
+    "ASSETS_READ",
+    "ASSETS_WRITE",
+    "AUDIT_READ",
+  ],
+  WORKER: [
+    "CEREMONIES_READ",
+    "PACKAGES_READ",
+    "LEADS_READ",
+    "LEADS_WRITE",
+    "REGISTRATIONS_READ",
+    "REGISTRATIONS_WRITE",
+    "PAYMENTS_READ",
+    "ASSETS_READ",
+    "ASSETS_WRITE",
+  ],
+  EDITOR: [
+    "CEREMONIES_READ",
+    "CEREMONIES_WRITE",
+    "PACKAGES_READ",
+    "PACKAGES_WRITE",
+    "ASSETS_READ",
+    "ASSETS_WRITE",
+  ],
+  VIEWER: [
+    "CEREMONIES_READ",
+    "PACKAGES_READ",
+    "LEADS_READ",
+    "LEADS_READ_ALL",
+    "REGISTRATIONS_READ",
+    "REGISTRATIONS_READ_ALL",
+    "PAYMENTS_READ",
+    "SETTINGS_READ",
+    "ASSETS_READ",
+  ],
   USER: [],
 };
 

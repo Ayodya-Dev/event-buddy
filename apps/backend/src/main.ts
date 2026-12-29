@@ -21,9 +21,9 @@ async function bootstrap() {
   configureApp(app);
 
   const config = new DocumentBuilder()
-    .setTitle('Groundwork API')
+    .setTitle('Royal Business Excellence Award API')
     .setDescription(
-      'Fullstack boilerplate API — authentication, RBAC, file uploads, audit log, and transactional email.',
+      'Award ceremony CRM, lead follow-ups, registrations, PayHere LKR & bank transfer receipt verification.',
     )
     .setVersion('1.0.0')
     .addBearerAuth()

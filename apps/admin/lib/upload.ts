@@ -1,20 +1,16 @@
 import { bffFetch } from "@/lib/api/bff";
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB, matches the backend cap
+const ALLOWED_RECEIPT_TYPES = [...ALLOWED_IMAGE_TYPES, "application/pdf"];
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_RECEIPT_BYTES = 25 * 1024 * 1024;
 
 export interface UploadedImage {
   fileId: string;
   url: string;
 }
 
-/**
- * Three-step presigned upload:
- *   1. POST /v1/admin/files/uploads (via BFF)  -> { assetId, uploadUrl }
- *   2. PUT the bytes directly to `uploadUrl`   (NOT through the BFF)
- *   3. POST /v1/admin/files/:id/confirm (via BFF) -> the READY asset (public `url`)
- */
-export async function uploadImage(file: File, kind = "item"): Promise<UploadedImage> {
+export async function uploadImage(file: File, kind = "misc"): Promise<UploadedImage> {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     throw new Error(`Unsupported image type: ${file.type || "unknown"}. Use JPEG, PNG, or WebP.`);
   }
@@ -46,4 +42,37 @@ export async function uploadImage(file: File, kind = "item"): Promise<UploadedIm
     { method: "POST" },
   );
   return { fileId: asset.id, url: asset.url ?? "" };
+}
+
+export async function uploadReceipt(file: File): Promise<{ fileId: string }> {
+  if (!ALLOWED_RECEIPT_TYPES.includes(file.type)) {
+    throw new Error("Unsupported file type. Upload a JPG, PNG, WebP image or PDF.");
+  }
+  if (file.size > MAX_RECEIPT_BYTES) {
+    throw new Error("Receipt file is too large (max 25 MB).");
+  }
+
+  const ticket = await bffFetch<{ assetId: string; uploadUrl: string }>("admin/files/uploads", {
+    method: "POST",
+    body: JSON.stringify({
+      visibility: "private",
+      kind: "receipt",
+      filename: file.name,
+      contentType: file.type,
+    }),
+  });
+
+  const put = await fetch(ticket.uploadUrl, {
+    method: "PUT",
+    headers: { "content-type": file.type },
+    body: file,
+  });
+  if (!put.ok) {
+    throw new Error(`Upload to storage failed (${put.status}).`);
+  }
+
+  const asset = await bffFetch<{ id: string }>(`admin/files/${ticket.assetId}/confirm`, {
+    method: "POST",
+  });
+  return { fileId: asset.id };
 }
